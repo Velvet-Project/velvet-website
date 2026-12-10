@@ -1,0 +1,17 @@
+---
+import CompanyLayout from '../layouts/CompanyLayout.astro';
+import { href } from '../lib/links';
+---
+<CompanyLayout title="Velvet Project — Personal media software" description="Velvet Project LLC builds media apps and a self-hosted media server for organizing and playing your personal collection." current="home">
+  <h1 id="content" tabindex="-1">An organizer for your personal media.</h1>
+  <p class="lede">Velvet Project builds media apps and a self-hosted media server for your own collection.</p>
+  <p>Our server and web app run on hardware you control. Native apps are in development to connect your library to more of your devices.</p>
+  <dl class="facts">
+    <div><dt>Self-hosted</dt><dd>Your media stays on your own server.</dd></div>
+    <div><dt>Open source</dt><dd>The server and web app are open source.</dd></div>
+    <div><dt>Your collection</dt><dd>Organize and play the media you add.</dd></div>
+  </dl>
+  <p class="media-note">We make software for user-managed libraries. We do not host customer libraries. You are responsible for having the rights to the media you add.</p>
+  <h2>Explore the project</h2>
+  <p><a href="https://github.com/Velvet-Project/velvet">Server and Web source</a> · <a href={href('contact/')}>Contact</a></p>
+</CompanyLayout>

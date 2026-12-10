@@ -1,0 +1,9 @@
+---
+import CompanyLayout from '../layouts/CompanyLayout.astro';
+import { href } from '../lib/links';
+---
+<CompanyLayout title="Page not found — Velvet Project" description="This page could not be found on the Velvet Project website." indexable={false}>
+  <h1 id="content" tabindex="-1">Page not found.</h1>
+  <p>The page may have moved, or the address may be incorrect.</p>
+  <p><a href={href()}>Return to the home page</a></p>
+</CompanyLayout>

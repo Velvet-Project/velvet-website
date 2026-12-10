@@ -1,0 +1,22 @@
+---
+import CompanyLayout from '../layouts/CompanyLayout.astro';
+import { href } from '../lib/links';
+---
+<CompanyLayout title="Website terms — Velvet Project" description="Terms for using the Velvet Project company website." current="terms/">
+  <p class="eyebrow">Website information</p>
+  <h1 id="content" tabindex="-1">Website terms</h1>
+  <p class="updated">Last updated December 10, 2026</p>
+  <p>This informational website is operated by Velvet Project LLC, a Wyoming limited liability company.</p>
+  <h2>Using this website</h2>
+  <p>You may read and link to this website. Please do not misuse it, disrupt its operation or present our name and branding as your own.</p>
+  <h2>Software licenses</h2>
+  <p>Software is licensed separately. The licenses and notices distributed with each version govern that version. Information on this website does not replace those licenses or change existing grants.</p>
+  <h2>Your media</h2>
+  <p>Our software organizes and plays media that users add to their own libraries. We do not host customer libraries. Users are responsible for having the rights to the media they add.</p>
+  <h2>Website information</h2>
+  <p>We aim to keep this website accurate, but information may change. This website is provided as is, without a guarantee that it will always be available or free of errors.</p>
+  <h2>Contact</h2>
+  <p>Our email contact is being set up. Current contact information will appear on the <a href={href('contact/')}>Contact</a> page.</p>
+  <h2>Font license</h2>
+  <p>Manrope is used under the <a href={href('font-license.txt')}>SIL Open Font License</a>.</p>
+</CompanyLayout>
