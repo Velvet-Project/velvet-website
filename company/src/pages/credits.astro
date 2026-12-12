@@ -1,0 +1,15 @@
+---
+import CompanyLayout from '../layouts/CompanyLayout.astro';
+import { films } from '../lib/films';
+import { href } from '../lib/links';
+---
+<CompanyLayout title="Media credits — Velvet Project" description="Sources and Creative Commons licenses for the films shown in Velvet Web." current="credits/">
+  <h1 id="content" tabindex="-1">Media credits</h1>
+  <p class="lede">The <a href={href()}>library screenshots and walkthrough</a> show Velvet Web running with four openly licensed films.</p>
+  <p>We recorded Velvet Web on December 11, 2026 using a local sample catalog. We chose stills from each film and entered character names in the performer fields. The silent walkthrough cuts from the library to an excerpt from <cite>Big Buck Bunny</cite>. The interface may differ from the current beta.</p>
+  {Object.values(films).map(film => <section>
+    <h2>{film.title}</h2>
+    <p>{film.attribution}</p>
+    <p><a href={film.sourceUrl}>Project and attribution</a> · <a href={film.licenseUrl}>{film.license}</a></p>
+  </section>)}
+</CompanyLayout>

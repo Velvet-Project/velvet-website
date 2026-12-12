@@ -1,7 +1,7 @@
 # Velvet Project company website
 
 The informational company website for Velvet Project LLC, hosted on GitHub Pages.
-The intended custom domain is `velvetproject.app`.
+The custom domain is `velvetproject.app`.
 
 ## Development
 
@@ -39,12 +39,15 @@ project path locally, build with `SITE_URL=https://velvet-project.github.io` and
 Configure the custom domain in Pages before changing its DNS. Follow GitHub's
 [custom-domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
 
-## Contact status
+## Media and contact
 
-Company email is being set up. The owner authorized publication with that status
-stated explicitly. No unverified email address or security-reporting endpoint is
-advertised. Add tested contacts and `security.txt` when mail is ready.
+The homepage uses local Velvet Web captures from December 11, 2026. The web client ran
+against local API fixtures with four openly licensed titles. Film stills, release
+dates and character names were selected manually. The walkthrough skips the
+initial load and seek. Keep the attribution and license
+links in `company/src/lib/films.ts` and the credits page in sync with the media.
+The walkthrough is silent and plays on request. The interactive demo is separate.
 
-This site has no accounts, analytics, forms, payment flow, remote fonts or embeds.
-The privacy notice accounts for GitHub Pages hosting logs. Product and interactive
-demo hosting are separate work.
+Product questions and private security reports go through the public project's
+GitHub support channels. Add company addresses only after confirming the
+mailboxes work. This site has no accounts, analytics, forms, remote fonts or embeds.

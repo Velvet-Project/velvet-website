@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const root = resolve('dist');
 const base = `/${(process.env.BASE_PATH || '').replace(/^\/+|\/+$/g, '')}`.replace(/\/$/, '');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+const types = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -33,7 +33,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     page.on('request', request => { if (!request.url().startsWith(origin) && !request.url().startsWith('data:')) external.push(request.url()); });
-    for (const route of ['', 'privacy/', 'terms/', 'contact/', '404.html']) {
+    for (const route of ['', 'privacy/', 'terms/', 'contact/', 'credits/', '404.html']) {
       await page.goto(`${origin}${base}/${route}`);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('h1').count(), 1);
@@ -44,7 +44,14 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${width} ${route}: overflow`);
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       assert.deepEqual(audit.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) })), [], `${width} ${route}: accessibility`);
-      if (route === '') await page.screenshot({ path: `.impeccable/review/company-${width}.png`, fullPage: true });
+      if (route === '') {
+        await page.locator('picture img').evaluate(image => image.decode());
+        await page.screenshot({ path: `.impeccable/review/company-${width}.png`, fullPage: true });
+        await page.locator('video').evaluate(async video => {
+          await video.play();
+          video.pause();
+        });
+      }
     }
     await page.goto(`${origin}${base}/`);
     await page.keyboard.press('Tab');

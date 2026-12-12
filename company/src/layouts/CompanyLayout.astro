@@ -8,7 +8,10 @@ import { href } from '../lib/links';
 interface Props { title: string; description: string; current?: string; indexable?: boolean; }
 const { title, description, current = '', indexable = true } = Astro.props;
 const navigation = [['Privacy', 'privacy/'], ['Terms', 'terms/'], ['Contact', 'contact/']];
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+canonical.protocol = 'https:';
+const shareImage = new URL(href('media/velvet-project.png'), canonical).href;
+const shareAlt = 'Velvet Project — Your video library, on your server.';
 ---
 <!doctype html>
 <html lang="en">
@@ -19,10 +22,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="theme-color" content="#100e13" />
     <meta name="color-scheme" content="dark" />
     {!indexable && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content="Velvet Project" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <link rel="canonical" href={canonical} />
+    <link rel="canonical" href={canonical.href} />
+    <meta property="og:url" content={canonical.href} />
+    {indexable && <>
+      <meta property="og:image" content={shareImage} />
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={shareAlt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={shareImage} />
+      <meta name="twitter:image:alt" content={shareAlt} />
+    </>}
     <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
     <title>{title}</title>
   </head>
@@ -30,13 +47,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <a class="skip-link" href="#content">Skip to content</a>
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="wordmark" href={href()} aria-current={current === 'home' ? 'page' : undefined}>Velvet Project</a>
+        <a class="wordmark" href={href()} aria-current={current === 'home' ? 'page' : undefined}><img src={href('velvet-symbol.svg')} width="30" height="30" alt="" />Velvet Project</a>
         <nav aria-label="Primary"><ul>{navigation.map(([label, path]) => <li><a href={href(path)} aria-current={current === path ? 'page' : undefined}>{label}</a></li>)}</ul></nav>
       </div>
     </header>
-    <main class="shell"><slot /></main>
+    <main class:list={["shell", { landing: current === "home" }]}><slot /></main>
     <footer class="site-footer"><div class="shell footer-inner">
-      <nav aria-label="Footer"><ul><li><a href={href()}>Home</a></li>{navigation.map(([label, path]) => <li><a href={href(path)}>{label}</a></li>)}</ul></nav>
+      <nav aria-label="Footer"><ul><li><a href={href()}>Home</a></li>{navigation.map(([label, path]) => <li><a href={href(path)}>{label}</a></li>)}<li><a href={href('credits/')}>Media credits</a></li></ul></nav>
       <p>© {new Date().getUTCFullYear()} Velvet Project LLC.</p>
       <p>Personal media software. We do not host customer libraries.</p>
     </div></footer>
