@@ -37,8 +37,6 @@ p { margin: 0 0 1rem; max-inline-size: 61ch; color: var(--muted); overflow-wrap:
 .site-footer nav { margin-block-end: .35rem; }
 @media (max-width: 24rem) {
   .shell { inline-size: calc(100% - 2.5rem); }
-  .header-inner { column-gap: 1rem; }
-  .header-inner nav { flex-basis: 100%; }
   nav ul { column-gap: 1.5rem; }
 }
 @media (forced-colors: active) {
@@ -192,7 +190,7 @@ figcaption { margin-block-start: .75rem; font-size: .875rem; color: var(--muted)
         animation: light-drift linear both;
         animation-timeline: var(--scroll-view);
       }
-      .library .stage, .playback .stage {
+      .library, .playback figure {
         animation: settle linear both;
         animation-timeline: var(--scroll-view);
         animation-range: entry 0% cover 44%;

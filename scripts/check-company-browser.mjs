@@ -97,6 +97,10 @@ try {
         await page.evaluate(() => Promise.all(document.getAnimations()
           .filter(animation => animation.timeline === document.timeline)
           .map(animation => animation.finished.catch(() => {}))));
+        // Before the walkthrough scrolls into view, its frame is at maximum displacement.
+        const captionGap = await page.locator('#walkthrough').evaluate(caption =>
+          caption.getBoundingClientRect().top - caption.previousElementSibling.getBoundingClientRect().bottom);
+        assert.ok(captionGap >= 8, `${width}: walkthrough caption gap is ${captionGap}px`);
         await page.screenshot({ path: `.impeccable/review/company-${width}.png`, fullPage: true });
         await page.locator('video').evaluate(async video => {
           await video.play();
