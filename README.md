@@ -41,11 +41,14 @@ Configure the custom domain in Pages before changing its DNS. Follow GitHub's
 
 ## Media and contact
 
-The homepage uses local Velvet Web captures from December 11, 2026. The web client ran
-against local API fixtures with four openly licensed titles. Film stills, release
-dates and character names were selected manually. The walkthrough skips the
-initial load and seek. Keep the attribution and license
-links in `company/src/lib/films.ts` and the credits page in sync with the media.
+The December 11, 2026 captures use Velvet Web at `50074e0b` with local API
+fixtures. Scenes shows four U.S. Fish and Wildlife Service clips. Films shows
+four Blender titles. We manually supplied artwork, dates and species or
+character names. The recording skips loading and seeking during playback.
+The [0.5.0 beta install guide](https://github.com/Velvet-Project/velvet/blob/v0.5.0-beta.1/docs/install.md#organize-scenes-and-films)
+documents both catalogs. Keep the development preview label on these sample
+captures and keep the attribution and license links in `company/src/lib/films.ts`
+and the credits page in sync with the media.
 The walkthrough is silent and plays on request. The interactive demo is separate.
 
 Product questions and private security reports go through the public project's

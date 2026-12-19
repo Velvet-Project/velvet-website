@@ -7,7 +7,8 @@ import '../styles/company.css';
 import { href } from '../lib/links';
 interface Props { title: string; description: string; current?: string; indexable?: boolean; }
 const { title, description, current = '', indexable = true } = Astro.props;
-const navigation = [['Privacy', 'privacy/'], ['Terms', 'terms/'], ['Contact', 'contact/']];
+const navigation = [['Features', '#features'], ['Native Apps', 'native-apps/'], ['Contact', 'contact/']];
+const footerNavigation = [['Home', ''], ...navigation, ['Privacy', 'privacy/'], ['Terms', 'terms/'], ['Media credits', 'credits/']];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 canonical.protocol = 'https:';
 const shareImage = new URL(href('media/velvet-project.png'), canonical).href;
@@ -18,6 +19,12 @@ const shareAlt = 'Velvet Project — Your video library, on your server.';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Opt in before the shared stylesheet loads on a new document. -->
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#100e13" />
     <meta name="color-scheme" content="dark" />
@@ -51,9 +58,11 @@ const shareAlt = 'Velvet Project — Your video library, on your server.';
         <nav aria-label="Primary"><ul>{navigation.map(([label, path]) => <li><a href={href(path)} aria-current={current === path ? 'page' : undefined}>{label}</a></li>)}</ul></nav>
       </div>
     </header>
-    <main class:list={["shell", { landing: current === "home" }]}><slot /></main>
+    <main class:list={['shell', { landing: current === 'home' || current === 'native-apps/' }]}><slot /></main>
     <footer class="site-footer"><div class="shell footer-inner">
-      <nav aria-label="Footer"><ul><li><a href={href()}>Home</a></li>{navigation.map(([label, path]) => <li><a href={href(path)}>{label}</a></li>)}<li><a href={href('credits/')}>Media credits</a></li></ul></nav>
+      <nav aria-label="Footer"><ul>{footerNavigation.map(([label, path]) => (
+        <li><a href={href(path)} aria-current={current === (path || 'home') ? 'page' : undefined}>{label}</a></li>
+      ))}</ul></nav>
       <p>© {new Date().getUTCFullYear()} Velvet Project LLC.</p>
       <p>Personal media software. We do not host customer libraries.</p>
     </div></footer>

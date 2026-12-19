@@ -3,10 +3,20 @@ import CompanyLayout from '../layouts/CompanyLayout.astro';
 import { films } from '../lib/films';
 import { href } from '../lib/links';
 ---
-<CompanyLayout title="Media credits — Velvet Project" description="Sources and Creative Commons licenses for the films shown in Velvet Web." current="credits/">
+<CompanyLayout title="Media credits — Velvet Project" description="Sources and usage rights for the wildlife clips and animated films shown in Velvet Web." current="credits/">
   <h1 id="content" tabindex="-1">Media credits</h1>
-  <p class="lede">The <a href={href()}>library screenshots and walkthrough</a> show Velvet Web running with four openly licensed films.</p>
-  <p>We recorded Velvet Web on December 11, 2026 using a local sample catalog. We chose stills from each film and entered character names in the performer fields. The silent walkthrough cuts from the library to an excerpt from <cite>Big Buck Bunny</cite>. The interface may differ from the current beta.</p>
+  <p class="lede">The <a href={href()}>screenshots and walkthrough</a> show a development build of Velvet Web with a local sample library.</p>
+  <p>We selected stills and added sample titles and metadata by hand. The performer fields list species for wildlife clips and characters for animated films. The silent video cuts from Films to an excerpt from <cite>Big Buck Bunny</cite>.</p>
+  <section>
+    <h2>Wildlife clips</h2>
+    <p>These recordings by the U.S. Fish and Wildlife Service are in the public domain in the United States. The links open the original file descriptions on Wikimedia Commons.</p>
+    <ul>
+      <li>Under the trees · <a href="https://commons.wikimedia.org/wiki/File:Desert_Kit_Fox_(Vulpes_macrotis_arsipus).webm">Desert Kit Fox</a></li>
+      <li>On the lookout · <a href="https://commons.wikimedia.org/wiki/File:Eastern_Bluebird_(Sialia_sialis).webm">Eastern Bluebird</a></li>
+      <li>By the water · <a href="https://commons.wikimedia.org/wiki/File:Elk_at_National_Elk_Refuge.webm">Elk at National Elk Refuge</a></li>
+      <li>Across the lake · <a href="https://commons.wikimedia.org/wiki/File:Common_Loon_(Gavia_Immer).webm">Common Loon</a></li>
+    </ul>
+  </section>
   {Object.values(films).map(film => <section>
     <h2>{film.title}</h2>
     <p>{film.attribution}</p>

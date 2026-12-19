@@ -59,14 +59,14 @@ p { margin: 0 0 1rem; max-inline-size: 61ch; color: var(--muted); overflow-wrap:
 .primary { gap: .8rem; padding-inline: 1.25rem; background: var(--accent); color: var(--canvas); border-radius: .5rem; text-decoration: none; }
 .primary:hover { background: var(--text); color: var(--canvas); }
 figure { margin: 0; min-inline-size: 0; }
-.library > a, picture { display: block; }
+.stage, picture { display: block; }
 .library img, video { display: block; inline-size: 100%; block-size: auto; border-radius: .8rem; border: 1px solid var(--line); background: #080709; }
 .library img { aspect-ratio: 9 / 4; }
 video { aspect-ratio: 16 / 9; }
 figcaption { margin-block-start: .75rem; font-size: .875rem; color: var(--muted); }
 .landing h2 { margin: 0 0 1rem; font-size: clamp(1.65rem, 1.1rem + 1.3vw, 2.25rem); line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
 .playback, .setup { padding-block: clamp(2.5rem, 6vw, 5rem); }
-.setup { border-block-start: 1px solid var(--line); align-items: start; }
+.setup { align-items: start; }
 .setup h2 { margin: 0; }
 @media (max-width: 38rem) {
   .library { max-inline-size: 24.375rem; margin-inline: auto; }
@@ -76,8 +76,139 @@ figcaption { margin-block-start: .75rem; font-size: .875rem; color: var(--muted)
 }
 @media (min-width: 55rem) {
   .intro { grid-template-columns: 1.35fr 1fr; gap: 3rem; }
-  .playback, .setup { grid-template-columns: 2fr 3fr; gap: clamp(3rem, 6vw, 6rem); }
+  .playback { grid-template-columns: minmax(17rem, 1fr) 2fr; gap: 3rem; }
+  .setup { grid-template-columns: 2fr 3fr; gap: clamp(3rem, 6vw, 6rem); }
 }
-.metadata { border-block-start: 0; border-block-end: 1px solid var(--line); }
 .metadata p:last-child { margin-block-end: 0; }
-.metadata cite { font-style: normal; color: var(--text); }
+.playback cite { font-style: normal; color: var(--text); }
+
+.catalog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-block-end: 1.25rem; }
+.catalog-header h2 { margin: 0; }
+.catalog fieldset { display: flex; padding: .2rem; margin: 0; border: 1px solid var(--line); border-radius: .75rem; }
+.catalog legend, .catalog input { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); overflow: hidden; }
+.catalog label { display: grid; place-items: center; min-block-size: 2.75rem; min-inline-size: 5.5rem; font-size: .95rem; font-weight: 600; cursor: pointer; border-radius: .55rem; color: var(--muted); }
+.catalog label:hover { color: var(--text); }
+.catalog label:has(:checked) { color: var(--canvas); font-weight: 700; }
+.catalog label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+.catalog:has([value="Scenes"]:checked) #Films,
+.catalog:has([value="Films"]:checked) #Scenes { display: none; }
+
+/* One sliding selection behind the two native radio controls. */
+.catalog fieldset { position: relative; isolation: isolate; }
+.catalog fieldset::before {
+  content: "";
+  position: absolute;
+  inset: .2rem auto .2rem .2rem;
+  width: calc(50% - .2rem);
+  background: var(--accent);
+  border-radius: .55rem;
+  z-index: -1;
+}
+.catalog fieldset:has([value="Films"]:checked)::before { transform: translateX(100%); }
+.catalog label { flex: 1; }
+
+.stage {
+  overflow: clip;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(.35rem, 1.15vw, 1rem);
+  border: 1px solid #59475f;
+  border-radius: 1.3rem;
+  background: linear-gradient(135deg, #46364c, #231c29 48%, #392c40);
+  box-shadow: 0 18px 42px -24px #000;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: -12% -15%;
+  background: radial-gradient(ellipse at 30% 6%, #d2a9f373, transparent 54%);
+  z-index: -1;
+}
+.stage:focus-within { border-color: var(--accent); }
+.stage video:fullscreen { border: none; border-radius: 0; }
+.playback, .setup { position: relative; }
+.playback::before, .setup::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(to right, var(--accent), var(--line) 76%);
+  transform-origin: left;
+}
+.metadata { margin-block-start: clamp(2rem, 4vw, 4rem); }
+.metadata strong { color: var(--text); }
+@media (hover: hover) and (pointer: fine) {
+  a.stage {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e8cdf7' stroke='%23241b29'/%3E%3Cpath d='M9 16h14M16 9v14' stroke='%23241b29' stroke-width='2'/%3E%3C/svg%3E") 16 16, zoom-in;
+  }
+  a.stage:hover { border-color: var(--accent); }
+  .actions a:hover { text-decoration-thickness: 2px; }
+}
+@media (forced-colors: active) {
+  .catalog label:has(:checked) { outline: 2px solid Highlight; }
+  .catalog label:has(:focus-visible) { outline: 2px dashed CanvasText; }
+}
+
+/* Keep the masthead in place during same-origin document navigation. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-header { view-transition-name: masthead; }
+  ::view-transition-group(*) { animation-duration: 240ms; }
+  ::view-transition-new(root) { animation: arrive 240ms ease-out both; }
+  ::view-transition-old(root) { animation: depart 180ms ease-in both; }
+
+  :root { --ease: cubic-bezier(.22, .8, .25, 1); }
+  a, .catalog label { transition: color 150ms, background-color 150ms, border-color 180ms, transform 180ms var(--ease); }
+  .catalog fieldset::before { transition: transform 240ms var(--ease); }
+  .catalog picture { animation: select-catalog 300ms var(--ease) backwards; }
+  #Scenes { --direction: -12px; }
+  #Films { --direction: 12px; }
+  .actions a:active, .catalog label:active { transform: scale(.97); }
+  .primary span, .wordmark img { transition: transform 220ms var(--ease); }
+  .primary:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
+  .wordmark:hover img { transform: scale(1.1); }
+  nav a { position: relative; }
+  nav a:not([aria-current])::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 .4rem;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms var(--ease);
+  }
+  nav a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+
+  @supports (animation-timeline: view()) {
+    /* Keep the build optimizer from folding view() into the animation shorthand. */
+    .landing { --scroll-view: view(); }
+    .playback::before, .setup::before {
+      animation: draw-rule linear both;
+      animation-timeline: var(--scroll-view);
+      animation-range: entry 0% cover 38%;
+    }
+    @media (min-width: 55rem) {
+      .stage::before {
+        animation: light-drift linear both;
+        animation-timeline: var(--scroll-view);
+      }
+      .library .stage, .playback .stage {
+        animation: settle linear both;
+        animation-timeline: var(--scroll-view);
+        animation-range: entry 0% cover 44%;
+      }
+      .setup h2, .playback h2 {
+        animation: section-title linear both;
+        animation-timeline: var(--scroll-view);
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+@keyframes depart { to { opacity: 0; transform: translateY(-5px); } }
+@keyframes select-catalog { from { transform: translateX(var(--direction)) scale(.99); opacity: .65; } }
+@keyframes draw-rule { from { transform: scaleX(.08); } }
+@keyframes light-drift { from { transform: translate(-9%, -4%); } to { transform: translate(9%, 5%); } }
+@keyframes settle { from { transform: translateY(22px) scale(.968); } }
+@keyframes section-title { from { transform: translateX(-12px); } }
