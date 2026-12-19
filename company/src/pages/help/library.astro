@@ -1,0 +1,21 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href } from '../../lib/links';
+---
+<GuideLayout slug="library">
+  <p class="lede">Choose Scenes or Films for each folder. Velvet sorts the videos into catalogs without moving your files.</p>
+  <h2>Add your first location</h2>
+  <ol>
+    <li>Sign in as an administrator. Open <strong>Quick Settings → Administration → Library</strong>. Start with <strong>Main Library</strong>.</li>
+    <li>Choose <strong>Add a location</strong>, give it a name and select <strong>Browse server</strong>. The standard installation shows your video folder as <code>/media</code>. For example, if you mounted <code>/srv/media</code>, look for your movies under <code>/media/movies</code>.</li>
+    <li>Choose <strong>Scenes</strong> for clips or <strong>Films</strong> for movies. Check the VR setting separately, then select <strong>Add source</strong>.</li>
+    <li>Select <strong>Scan</strong> next to the new location. Follow progress in <strong>Administration → Scanning</strong>. Open the matching catalog and check a few titles.</li>
+  </ol>
+  <h2>If a folder has both types</h2>
+  <p><strong>Mixed</strong> leaves videos without a default type. Add a folder rule for a relative path such as <code>Archive/Features</code> and set it to Films. The most specific matching rule wins. A choice you make for an individual video takes priority over folder rules.</p>
+
+  <h2>If a scan finishes but videos are missing</h2>
+  <p>Check <strong>Administration → Review inbox</strong> for unclassified titles. If two copies have different types, open <strong>Conflicting title types</strong> and choose the right catalog.</p>
+  <p>After an upgrade, check <strong>Administration → Library → Review location types</strong>. Applying a type updates indexed titles without another scan. Newly added folders still need their first scan.</p>
+  <p>Once your library looks right, <a href={href('help/backups/')}>back up the catalog</a>.</p>
+</GuideLayout>

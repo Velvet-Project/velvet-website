@@ -1,0 +1,60 @@
+---
+import CompanyLayout from './CompanyLayout.astro';
+import { guides, guideGroups, type Guide } from '../lib/guides';
+import { href, release } from '../lib/links';
+
+interface Props { slug: Guide }
+const { slug } = Astro.props;
+const guide = guides[slug];
+---
+<CompanyLayout title={`${guide.title} — Velvet Help`} description={guide.summary} current={`help/${slug}/`}>
+  <div class="guide">
+    <article>
+      <div class="back"><a href={href('help/')}><span aria-hidden="true">← </span>All guides</a> · {release.tag}</div>
+      <h1 id="content" tabindex="-1">{guide.title}</h1>
+      <slot />
+      <footer>
+        <p>Adapted from <a href={guide.reference}>Velvet documentation</a>, copyright Velvet Project contributors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      </footer>
+    </article>
+    <nav aria-label="Help guides">
+      {guideGroups.map(group => (
+        <div>
+          <h2>{group.title}</h2>
+          <ul>
+            {group.slugs.map(key => <li>
+              <a href={href(`help/${key}/`)} aria-current={slug === key ? 'page' : undefined}>{guides[key].title}</a>
+            </li>)}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+</CompanyLayout>
+
+<style>
+  .guide { display: grid; gap: 3rem; align-items: start; }
+  article { min-width: 0; max-width: 64ch; overflow-wrap: anywhere; }
+  h1 { max-inline-size: 24ch; font-size: clamp(2rem, 4vw, 2.875rem); }
+  .back { color: var(--muted); margin-block-end: 1rem; font-size: .9375rem; }
+  article :global(h2) { font-size: 1.375rem; margin-block-start: 2rem; text-wrap: balance; }
+  article :global(strong) { color: var(--text); font-weight: 600; }
+  article :global(code) { font-size: .9em; color: var(--text); }
+  article :global(ol) { padding-inline-start: 1.5rem; color: var(--muted); }
+  article :global(li) { padding-inline-start: .4rem; margin-block: .75rem; }
+  article :global(li)::marker { color: var(--accent); font-weight: 600; }
+  footer { border-block-start: 1px solid var(--line); margin-block-start: 2.5rem; padding-block-start: 1rem; }
+  footer p { color: var(--quiet); font-size: .875rem; margin: 0; max-inline-size: none; }
+  footer a { white-space: nowrap; }
+  nav { display: grid; gap: 1.5rem; }
+  nav h2 { padding-block-start: .9rem; border-block-start: 1px solid var(--line); margin: 0 0 .35rem; font-size: 1rem; }
+  nav ul { display: block; }
+  nav a { min-block-size: 2.5rem; }
+  @media (min-width: 54rem) {
+    .guide { grid-template-columns: minmax(0, 1fr) minmax(15rem, 26%); gap: clamp(3rem, 8vw, 7rem); }
+    nav { position: sticky; inset-block-start: 2rem; }
+  }
+  @media (max-height: 36rem) {
+    nav { position: static; }
+  }
+</style>

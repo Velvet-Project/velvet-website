@@ -1,0 +1,21 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href, installGuide, release } from '../../lib/links';
+---
+<GuideLayout slug="install">
+  <p class="lede">One installation gives you both Velvet Server and the web app. Start with a Linux server, Docker Compose and a folder of videos.</p>
+  <h2>Before you start</h2>
+  <p>Use an amd64 or arm64 server. Run <code>docker compose version</code> to check that Compose is installed. Point a domain at a reverse proxy that handles HTTPS and forwards requests to Velvet.</p>
+  <p>Keep your videos and Velvet’s data in separate folders. For example, use <code>/srv/media</code> for videos and <code>/srv/velvet/data</code> for the database, thumbnails and backups. Neither folder should contain the other.</p>
+
+  <h2>Configure the first installation</h2>
+  <ol>
+    <li>Follow the <a href={installGuide}>installation guide for {release.tag}</a> to get the files and run <code>scripts/generate-secrets.sh</code> on the server. Save a protected copy of <code>deploy/compose/.env</code> off the server.</li>
+    <li>In <code>.env</code>, set <code>VELVET_VERSION={release.tag}</code>. The example file may select an older beta. Set <code>VELVET_MEDIA_PATH</code> and <code>VELVET_DATA_PATH</code> to the two absolute paths. Check that the configured user can read your videos.</li>
+    <li>Set <code>VELVET_PUBLIC_URL</code> to the HTTPS address people will open, without a path or trailing slash. Follow the <a href={installGuide + '#5-connect-your-reverse-proxy'}>proxy instructions</a> for your setup.</li>
+    <li>From <code>deploy/compose</code>, run <code>./preflight.sh</code>. Fix any settings it flags before running <code>docker compose pull</code> and then <code>docker compose up -d --wait</code>.</li>
+  </ol>
+
+  <h2>Open your library</h2>
+  <p>Once the services are healthy, <a href={href('help/getting-started/')}>sign in as the administrator</a>. Review the suggested plugins or choose <strong>Later</strong>. You can now <a href={href('help/library/')}>add and scan a folder</a> or <a href={href('help/stash/')}>import from Stash</a>.</p>
+</GuideLayout>

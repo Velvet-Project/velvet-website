@@ -1,24 +1,26 @@
 ---
 import ProductIcon from './ProductIcon.astro';
+import { href, release } from '../lib/links';
+const date = new Date(release.published).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 ---
 <section class="features" aria-labelledby="features">
   <h2 id="features" tabindex="-1">Features</h2>
-  <p class="availability">Available in the public beta</p>
+  <p class="availability">Public beta <a href={release.notes}>{release.tag}</a> · Released <time datetime={release.published}>{date}</time></p>
   <div class="products">
     <div>
       <h3><ProductIcon name="server" />Velvet Server</h3>
       <ul>
         <li><strong>Scan your folders.</strong> The standard installation reads your videos in place without changing the files.</li>
-        <li><strong><a href="https://github.com/Velvet-Project/velvet/blob/main/apps/server/docs/stash-import.md">Import from Stash</a>.</strong> Review the import before bringing your titles, tags and studios into Velvet.</li>
+        <li><strong><a href={href('help/stash/')}>Import from Stash</a>.</strong> Review the import before bringing your titles, tags and studios into Velvet.</li>
         <li><strong>Adapt playback to your device.</strong> The server can convert video when your browser can’t play the original.</li>
       </ul>
     </div>
     <div>
       <h3><ProductIcon name="web" />Velvet Web</h3>
       <ul>
-        <li><strong>Find a video.</strong> Browse Scenes or Films and narrow the results by tag or studio.</li>
+        <li><strong>Find a video.</strong> Filter Scenes and Films by tag or studio. Choose Verticals on Home to browse portrait clips.</li>
         <li><strong>Plan what to watch.</strong> Mark favorites for quick access or arrange videos in a playlist.</li>
-        <li><strong>Keep your place.</strong> With server storage enabled, you can save searches and resume videos on another device.</li>
+        <li><strong><a href={href('help/sync/')}>Keep your place</a>.</strong> With server storage enabled, you can save searches and resume videos on another device.</li>
       </ul>
     </div>
   </div>

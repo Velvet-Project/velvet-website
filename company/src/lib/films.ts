@@ -14,7 +14,7 @@ export const films = {
     sourceUrl: 'https://orange.blender.org/blog/creative-commons-license-2/',
   },
   sintel: {
-    title: 'Sintel — Trailer',
+    title: 'Sintel',
     attribution: '© copyright Blender Foundation | www.sintel.org',
     license: 'CC BY 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
@@ -26,5 +26,33 @@ export const films = {
     license: 'CC BY 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
     sourceUrl: 'https://studio.blender.org/projects/glass-half/pages/licensing/',
+  },
+  spring: {
+    title: 'Spring',
+    attribution: '© Blender Foundation | cloud.blender.org/spring',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl: 'https://studio.blender.org/projects/spring/pages/about/',
+  },
+  coffeeRun: {
+    title: 'Coffee Run',
+    attribution: '(CC) Blender Foundation | studio.blender.org',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl: 'https://studio.blender.org/projects/coffee-run/pages/licensing/',
+  },
+  spriteFright: {
+    title: 'Sprite Fright',
+    attribution: '(CC) Blender Foundation | studio.blender.org',
+    license: 'CC BY 1.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/1.0/',
+    sourceUrl: 'https://studio.blender.org/projects/sprite-fright/pages/about/',
+  },
+  wingIt: {
+    title: 'Wing It!',
+    attribution: '(CC) Blender Foundation | studio.blender.org',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceUrl: 'https://studio.blender.org/projects/wing-it/pages/licensing/',
   },
 } as const;

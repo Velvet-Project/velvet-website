@@ -39,17 +39,35 @@ project path locally, build with `SITE_URL=https://velvet-project.github.io` and
 Configure the custom domain in Pages before changing its DNS. Follow GitHub's
 [custom-domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
 
+## Releases and help
+
+The site builds without a live GitHub request. For a new public release, check the
+[published tag and UTC date](https://github.com/Velvet-Project/velvet/releases)
+and update `company/src/lib/links.ts`. Check the release notes, menu labels and
+linked source documents at that tag before updating the feature list and guides.
+Change `captureVersion` only when refreshing the screenshots and walkthrough.
+
+Help pages live under `company/src/pages/help/`. Add each guide to
+`company/src/lib/guides.ts` with its source and group, render it with
+`GuideLayout.astro`, and include its route in `scripts/check-company-browser.mjs`.
+The website adapts [Velvet documentation](https://github.com/Velvet-Project/velvet),
+copyright Velvet Project contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Media and contact
 
-The December 11, 2026 captures use Velvet Web at `50074e0b` with local API
-fixtures. Scenes shows four U.S. Fish and Wildlife Service clips. Films shows
-four Blender titles. We manually supplied artwork, dates and species or
-character names. The recording skips loading and seeking during playback.
-The [0.5.0 beta install guide](https://github.com/Velvet-Project/velvet/blob/v0.5.0-beta.1/docs/install.md#organize-scenes-and-films)
-documents both catalogs. Keep the development preview label on these sample
-captures and keep the attribution and license links in `company/src/lib/films.ts`
-and the credits page in sync with the media.
-The walkthrough is silent and plays on request. The interactive demo is separate.
+The December 19, 2026 screenshots use Velvet Web `v0.5.0-beta.1` (`3291c304`)
+with isolated local API fixtures. The sample library has eight U.S. Fish and
+Wildlife Service clips and eight Blender films. We supplied the thumbnails and
+sample metadata, including species and character names. Capture the actual
+Scenes and Films views at 1224 × 720 (2×) and 390 × 844 (3×) with reduced motion.
+Use only the separate showcase library of openly licensed media.
+
+The 16-second walkthrough uses the same release and sample library. It shows a
+search for “Bunny”, playback of Big Buck Bunny and a return to Films with the
+mini-player running. Loading and seeking pauses are trimmed. The poster is a
+frame from the Films view. Export the silent MP4 at 1280 × 720, H.264, 24 fps,
+with the MP4 index at the start for streaming. Keep playback on demand and
+update the caption, guide, `company/src/lib/films.ts` and media credits together.
 
 Product questions and private security reports go through the public project's
 GitHub support channels. Add company addresses only after confirming the

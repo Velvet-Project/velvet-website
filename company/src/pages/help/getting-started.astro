@@ -1,0 +1,21 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href, installGuide } from '../../lib/links';
+---
+<GuideLayout slug="getting-started">
+  <p class="lede">Your copy of Velvet Web lives at your server’s address. You can open it in a browser on your phone or computer.</p>
+  <h2>If someone shared a library with you</h2>
+  <ol>
+    <li>Ask the server administrator for the full HTTPS address. The Velvet Project website has no library sign-in.</li>
+    <li>Open that address and choose <strong>Sign in with your identity provider</strong>. Use the account your administrator set up for you.</li>
+    <li>Once you see Home, bookmark the address. Open <strong>Scenes</strong> or <strong>Films</strong> to <a href={href('help/playback/')}>find your first video</a>.</li>
+  </ol>
+  <p>Only see username and password fields? Those are for the server administrator. Ask them to check that sign-in for additional users is enabled.</p>
+
+  <h2>If you run the server</h2>
+  <p>Open the address you set in <code>VELVET_PUBLIC_URL</code>. Enter the administrator username and password from <code>deploy/compose/.env</code> and choose <strong>Sign in</strong>. You can select <strong>Later</strong> during plugin setup and <a href={href('help/library/')}>add your folders</a> right away.</p>
+  <p>For additional accounts, <a href={installGuide + '#4-set-up-sign-in'}>configure OpenID Connect</a>. Keep the administrator credentials private.</p>
+
+  <h2>If the page won’t open</h2>
+  <p>Check the address with your administrator. If you manage the installation, run <code>docker compose ps</code> from <code>deploy/compose</code> and check that the services are healthy. If they are, check the domain and HTTPS proxy against the <a href={href('help/install/')}>setup guide</a>.</p>
+</GuideLayout>

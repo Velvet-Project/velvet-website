@@ -1,20 +1,25 @@
 ---
 import CompanyLayout from '../layouts/CompanyLayout.astro';
 import { films } from '../lib/films';
-import { href } from '../lib/links';
+import { href, captureVersion } from '../lib/links';
 ---
 <CompanyLayout title="Media credits — Velvet Project" description="Sources and usage rights for the wildlife clips and animated films shown in Velvet Web." current="credits/">
   <h1 id="content" tabindex="-1">Media credits</h1>
-  <p class="lede">The <a href={href()}>screenshots and walkthrough</a> show a development build of Velvet Web with a local sample library.</p>
-  <p>We selected stills and added sample titles and metadata by hand. The performer fields list species for wildlife clips and characters for animated films. In the silent walkthrough, a viewer switches from Scenes to Films and plays an excerpt from <cite>Big Buck Bunny</cite>.</p>
+  <p class="lede">The <a href={href()}>catalog screenshots</a> and <a href={href('#walkthrough')}>walkthrough</a> show the same sample library in Velvet Web {captureVersion}.</p>
+  <p>We used stills as thumbnails and added sample titles and metadata by hand. The performer fields list species for wildlife clips and characters for animated films.</p>
+  <p>The walkthrough shows a silent excerpt from <cite>Big Buck Bunny</cite> in the player and mini-player. We trimmed loading and seeking pauses.</p>
   <section>
     <h2>Wildlife clips</h2>
     <p>These recordings by the U.S. Fish and Wildlife Service are in the public domain in the United States. The links open the original file descriptions on Wikimedia Commons.</p>
     <ul>
-      <li>Under the trees · <a href="https://commons.wikimedia.org/wiki/File:Desert_Kit_Fox_(Vulpes_macrotis_arsipus).webm">Desert Kit Fox</a></li>
-      <li>On the lookout · <a href="https://commons.wikimedia.org/wiki/File:Eastern_Bluebird_(Sialia_sialis).webm">Eastern Bluebird</a></li>
-      <li>By the water · <a href="https://commons.wikimedia.org/wiki/File:Elk_at_National_Elk_Refuge.webm">Elk at National Elk Refuge</a></li>
-      <li>Across the lake · <a href="https://commons.wikimedia.org/wiki/File:Common_Loon_(Gavia_Immer).webm">Common Loon</a></li>
+      <li>A stop for nectar · <a href="https://commons.wikimedia.org/wiki/File:Monarch_(Danaus_plexippus).webm">Monarch</a></li>
+      <li>Quiet steps · <a href="https://commons.wikimedia.org/wiki/File:Bobcat_(Lynx_rufus).webm">Bobcat</a></li>
+      <li>Perched in blue · <a href="https://commons.wikimedia.org/wiki/File:Eastern_Bluebird_(Sialia_sialis).webm">Eastern Bluebird</a></li>
+      <li>Meadow walk · <a href="https://commons.wikimedia.org/wiki/File:Brown_Bear_(Ursus_arctos).webm">Brown Bear</a></li>
+      <li>In the shade · <a href="https://commons.wikimedia.org/wiki/File:Desert_Kit_Fox_(Vulpes_macrotis_arsipus).webm">Desert Kit Fox</a></li>
+      <li>In the treetops · <a href="https://commons.wikimedia.org/wiki/File:Bald_Eagle_(Haliaeetus_leucocephalus)_in_USA.webm">Bald Eagle</a></li>
+      <li>In the shallows · <a href="https://commons.wikimedia.org/wiki/File:Glossy_ibis_(Plegadis_falcinellus).webm">Glossy Ibis</a></li>
+      <li>At the den · <a href="https://commons.wikimedia.org/wiki/File:Mountain_Lion_(Puma_concolor).webm">Mountain Lion</a></li>
     </ul>
   </section>
   {Object.values(films).map(film => <section>

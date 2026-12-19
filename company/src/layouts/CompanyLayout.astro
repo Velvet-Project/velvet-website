@@ -7,7 +7,12 @@ import '../styles/company.css';
 import { href } from '../lib/links';
 interface Props { title: string; description: string; current?: string; indexable?: boolean; }
 const { title, description, current = '', indexable = true } = Astro.props;
-const navigation = [['Features', '#features'], ['Native Apps', 'native-apps/'], ['Contact', 'contact/']];
+const navigation = [['Features', '#features'], ['Native Apps', 'native-apps/'], ['Help', 'help/'], ['Contact', 'contact/']];
+const inHelp = current.startsWith('help/');
+function active(path: string) {
+  if (current === (path || 'home')) return 'page';
+  if (inHelp && path === 'help/') return 'location';
+}
 const footerNavigation = [['Home', ''], ...navigation, ['Privacy', 'privacy/'], ['Terms', 'terms/'], ['Media credits', 'credits/']];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 canonical.protocol = 'https:';
@@ -55,13 +60,13 @@ const shareAlt = 'Velvet Project — Your video library, on your server.';
     <header class="site-header">
       <div class="shell header-inner">
         <a class="wordmark" href={href()} aria-current={current === 'home' ? 'page' : undefined}><img src={href('velvet-symbol.svg')} width="30" height="30" alt="" />Velvet Project</a>
-        <nav aria-label="Primary"><ul>{navigation.map(([label, path]) => <li><a href={href(path)} aria-current={current === path ? 'page' : undefined}>{label}</a></li>)}</ul></nav>
+        <nav aria-label="Primary"><ul>{navigation.map(([label, path]) => <li><a href={href(path)} aria-current={active(path)}>{label}</a></li>)}</ul></nav>
       </div>
     </header>
-    <main class:list={['shell', { landing: current === 'home' || current === 'native-apps/' }]}><slot /></main>
+    <main class:list={['shell', { landing: current === 'home' || current === 'native-apps/', help: inHelp }]}><slot /></main>
     <footer class="site-footer"><div class="shell footer-inner">
       <nav aria-label="Footer"><ul>{footerNavigation.map(([label, path]) => (
-        <li><a href={href(path)} aria-current={current === (path || 'home') ? 'page' : undefined}>{label}</a></li>
+        <li><a href={href(path)} aria-current={active(path)}>{label}</a></li>
       ))}</ul></nav>
       <p>© {new Date().getUTCFullYear()} Velvet Project LLC.</p>
       <p>Personal media software. We do not host customer libraries.</p>

@@ -6,6 +6,9 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 const root = resolve('dist');
+const project = 'https://github.com/Velvet-Project/velvet';
+const guides = ['getting-started', 'playback', 'sync', 'report-a-problem', 'install', 'library', 'stash', 'backups'];
+const helpRoutes = guides.map(slug => `help/${slug}/`);
 const base = `/${(process.env.BASE_PATH || '').replace(/^\/+|\/+$/g, '')}`.replace(/\/$/, '');
 const types = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
 const server = createServer(async (req, res) => {
@@ -48,7 +51,8 @@ try {
     const primary = page.getByRole('navigation', { name: 'Primary', exact: true });
     const footer = page.getByRole('navigation', { name: 'Footer', exact: true });
     const home = `${origin}${base}/`;
-    for (const route of ['', 'native-apps/', 'privacy/', 'terms/', 'contact/', 'credits/', '404.html']) {
+    let release;
+    for (const route of ['', 'native-apps/', 'help/', ...helpRoutes, 'privacy/', 'terms/', 'contact/', 'credits/', '404.html']) {
       await page.goto(`${home}${route}`);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('h1').count(), 1);
@@ -57,12 +61,14 @@ try {
       assert.equal(await page.locator('a[href^="mailto:"]').count(), 0, 'Only verified email contacts may be advertised');
       assert.equal(await page.locator('script').count(), 0, 'Company pages need no client scripts');
       for (const nav of [primary, footer]) {
-        for (const [name, path] of [['Features', '#features'], ['Native Apps', 'native-apps/']]) {
+        for (const [name, path] of [['Features', '#features'], ['Native Apps', 'native-apps/'], ['Help', 'help/']]) {
           const link = nav.getByRole('link', { name, exact: true });
           assert.equal(await link.getAttribute('href'), `${base}/${path}`);
           assert.ok(await link.isVisible());
         }
       }
+      const rows = await primary.locator('a').evaluateAll(links => links.map(a => a.offsetTop));
+      assert.equal(new Set(rows).size, 1, `${width} ${route}: primary links should fit on one line`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${width} ${route}: overflow`);
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       assert.deepEqual(audit.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) })), [], `${width} ${route}: accessibility`);
@@ -70,18 +76,41 @@ try {
         assert.ok(await page.getByText('Coming soon', { exact: true }).isVisible());
         assert.ok(await page.getByRole('heading', { name: 'Use Velvet Web today' }).isVisible());
         assert.equal(await page.getByRole('link', { name: 'Installation guide' }).getAttribute('href'),
-          'https://github.com/Velvet-Project/velvet/blob/main/docs/install.md');
+          `${project}/blob/${release}/docs/install.md`);
         assert.equal(await page.locator('a[download], a[href*="apps.apple.com"], a[href*="play.google.com"]').count(), 0);
         await page.locator('figure img').evaluate(img => img.decode());
         await page.screenshot({ path: `.impeccable/review/native-apps-${width}.png`, fullPage: true });
       }
       if (route === 'contact/') {
-        const project = 'https://github.com/Velvet-Project/velvet';
+        assert.ok(await page.locator(`main a[href="${base}/help/"]`).isVisible());
         for (const path of ['issues/new/choose', 'security/policy', 'security/advisories/new']) {
           assert.ok(await page.locator(`main a[href="${project}/${path}"]`).isVisible(), path);
         }
       }
+      if (route === 'help/') {
+        assert.equal(await primary.locator('[aria-current="page"]').textContent(), 'Help');
+        assert.ok(await page.locator(`main a[href="${project}/releases/tag/${release}"]`).isVisible());
+        for (const path of helpRoutes) assert.ok(await page.locator(`main a[href="${base}/${path}"]`).isVisible(), path);
+        await page.screenshot({ path: `.impeccable/review/help-${width}.png`, fullPage: true });
+      }
+      if (helpRoutes.includes(route)) {
+        assert.equal(await primary.locator('[aria-current="location"]').textContent(), 'Help');
+        const current = page.getByRole('navigation', { name: 'Help guides' }).locator('[aria-current="page"]');
+        assert.equal(await current.getAttribute('href'), `${base}/${route}`);
+        assert.equal(await current.textContent(), await page.locator('article h1').textContent());
+        assert.ok(await page.locator(`article footer a[href^="${project}/blob/${release}/"]`).isVisible());
+        if (route === 'help/library/') await page.screenshot({ path: `.impeccable/review/library-guide-${width}.png`, fullPage: true });
+      }
       if (route === '') {
+        const notes = page.getByRole('link', { name: /^Release notes/ });
+        const url = await notes.getAttribute('href');
+        release = url.split('/').pop();
+        assert.match(release, /^v\d+\.\d+\.\d+(-beta\.\d+)?$/);
+        assert.equal(url, `${project}/releases/tag/${release}`);
+        assert.ok((await notes.textContent()).includes(release));
+        assert.equal(await page.locator('.features a').first().getAttribute('href'), url);
+        assert.match(await page.locator('.features time').getAttribute('datetime'), /^\d{4}-\d{2}-\d{2}$/);
+        assert.equal(await page.getByRole('link', { name: 'Get help' }).getAttribute('href'), `${base}/help/`);
         const scenes = page.getByRole('radio', { name: 'Scenes' });
         const films = page.getByRole('radio', { name: 'Films' });
         await scenes.focus();
@@ -92,20 +121,38 @@ try {
           assert.equal(await image.count(), 1);
           const src = await image.evaluate(async img => { await img.decode(); return img.currentSrc; });
           assert.ok(src.includes(`velvet-web-${name}-${width <= 608 ? 'mobile' : 'desktop'}`), src);
+          await image.hover();
+          assert.equal(await image.evaluate(img => getComputedStyle(img).cursor), 'pointer');
+          assert.ok(await image.evaluate(img => Math.abs(img.clientWidth / img.clientHeight - img.naturalWidth / img.naturalHeight) < .01),
+            `${width}: ${name} screenshot is stretched`);
+          assert.ok((await page.locator('.library:visible a.stage').getAttribute('href')).includes(`velvet-web-${name}-desktop`));
         }
         await page.mouse.click(1, 1);
         await page.evaluate(() => Promise.all(document.getAnimations()
           .filter(animation => animation.timeline === document.timeline)
           .map(animation => animation.finished.catch(() => {}))));
         // Before the walkthrough scrolls into view, its frame is at maximum displacement.
-        const captionGap = await page.locator('#walkthrough').evaluate(caption =>
+        const captionGap = await page.locator('#walkthrough-caption').evaluate(caption =>
           caption.getBoundingClientRect().top - caption.previousElementSibling.getBoundingClientRect().bottom);
         assert.ok(captionGap >= 8, `${width}: walkthrough caption gap is ${captionGap}px`);
         await page.screenshot({ path: `.impeccable/review/company-${width}.png`, fullPage: true });
-        await page.locator('video').evaluate(async video => {
+        const media = await page.locator('video#walkthrough').evaluate(async video => {
+          const poster = new Image();
+          poster.src = video.poster;
+          await poster.decode();
+          const onDemand = video.controls && video.muted && video.playsInline && !video.autoplay && video.preload === 'none';
           await video.play();
           video.pause();
+          return {
+            onDemand, duration: video.duration,
+            size: [video.videoWidth, video.videoHeight],
+            posterSize: [poster.naturalWidth, poster.naturalHeight],
+          };
         });
+        assert.ok(media.onDemand);
+        assert.deepEqual(media.size, [1280, 720]);
+        assert.deepEqual(media.posterSize, media.size);
+        assert.ok((await page.locator('#walkthrough-caption').textContent()).includes(`${Math.round(media.duration)} seconds, silent`));
       }
     }
     await page.goto(home);
@@ -136,6 +183,28 @@ try {
       await page.waitForLoadState();
       assert.equal(await waitForReveal(), false, 'Reduced motion navigation');
     }
+
+    await primary.getByRole('link', { name: 'Help', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`${home}help/`);
+    await waitForReveal();
+    await page.getByRole('link', { name: /^Add and scan folders/ }).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`${home}help/library/`);
+    await waitForReveal();
+    await page.getByRole('link', { name: 'All guides' }).click();
+    await page.waitForURL(`${home}help/`);
+    await waitForReveal();
+    await page.getByRole('link', { name: /^Find and play a video/ }).click();
+    await page.waitForURL(`${home}help/playback/`);
+    await waitForReveal();
+    await page.getByRole('link', { name: /Watch the .*walkthrough/ }).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`${home}#walkthrough`);
+    await waitForReveal();
+    const walkthrough = page.locator('video#walkthrough:focus');
+    await walkthrough.waitFor();
+    assert.ok(await walkthrough.evaluate(video => video.paused && video.getBoundingClientRect().top < innerHeight));
 
     const nativeApps = primary.getByRole('link', { name: 'Native Apps' });
     await nativeApps.focus();

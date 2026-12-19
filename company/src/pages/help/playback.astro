@@ -1,0 +1,24 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href } from '../../lib/links';
+---
+<GuideLayout slug="playback">
+  <p class="lede">Open Scenes for clips or Films for movies. Both show titles from the library you’ve selected.</p>
+  <h2>Narrow the results</h2>
+  <ol>
+    <li>Choose <strong>Filters</strong> to narrow the catalog by tag or studio. If you know the title, use the search button instead.</li>
+    <li>For portrait clips, open the <strong>Video type</strong> menu on Home or Scenes and select <strong>Verticals</strong>. Choose <strong>All</strong> to see other formats again.</li>
+    <li>Open a title and start playback. If you stop partway through, look for <strong>Continue watching</strong> on Home when you return.</li>
+  </ol>
+
+  <h2>Browse during playback</h2>
+  <p>Open <strong>Films</strong> or <strong>Scenes</strong> while a video plays. It moves to the mini-player in the corner. Move your pointer over the mini-player to reveal its controls. Choose <strong>Return to page player</strong> to reopen the full view.</p>
+  <p><a href={href('#walkthrough')}>Watch the 16-second walkthrough</a> or check <a href={href('help/sync/')}>how to resume on another device</a>.</p>
+
+  <h2>If a title is missing</h2>
+  <p>Clear any filters, check the selected library and look in the other catalog. If a new folder is still empty, ask your administrator to <a href={href('help/library/')}>check the scan and location type</a>.</p>
+
+  <h2>If playback takes a while</h2>
+  <p>When your browser can’t play the original file, Velvet Server can convert it. Preparing a new stream can take several seconds, especially when the server is busy.</p>
+  <p>Try a second video in the same browser, then try the first video on another device if you can. If it still fails, <a href={href('help/report-a-problem/')}>report the problem</a>. Mention whether it happened at the start, after a seek or when resuming.</p>
+</GuideLayout>

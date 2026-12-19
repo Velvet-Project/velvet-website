@@ -1,16 +1,19 @@
 ---
 import { getImage } from 'astro:assets';
 import CompanyLayout from '../layouts/CompanyLayout.astro';
-import { href, installGuide } from '../lib/links';
+import { href, installGuide, release, captureVersion } from '../lib/links';
 import Features from '../components/Features.astro';
 import scenes from '../assets/velvet-web-scenes-desktop.png';
 import scenesPhone from '../assets/velvet-web-scenes-mobile.png';
 import films from '../assets/velvet-web-films-desktop.png';
 import filmsPhone from '../assets/velvet-web-films-mobile.png';
 
+const walkthrough = href(`media/velvet-web-walkthrough.mp4?v=${captureVersion}`);
+const poster = href(`media/velvet-web-walkthrough-poster.jpg?v=${captureVersion}`);
+
 const views = await Promise.all([
-  { name: 'Scenes', desktop: scenes, mobile: scenesPhone, alt: 'Wildlife clips in Scenes, labeled with the species and recording length.' },
-  { name: 'Films', desktop: films, mobile: filmsPhone, alt: 'Four animated titles in Films with studio names, release dates and characters.' },
+  { name: 'Scenes', desktop: scenes, mobile: scenesPhone, alt: 'Scenes shows wildlife clips including a monarch butterfly and a bobcat, with species and running times.' },
+  { name: 'Films', desktop: films, mobile: filmsPhone, alt: 'Films shows animated shorts including Spring and Big Buck Bunny, with years, characters and running times.' },
 ].map(async ({ name, desktop, mobile, alt }) => ({
   name, alt, desktop, mobile,
   library: await getImage({ src: desktop, widths: [900, 1440, 2240], format: 'webp', quality: 90 }),
@@ -27,7 +30,7 @@ const views = await Promise.all([
       <p class="lede">Point Velvet at your video folders. Browse by thumbnail, search by tag and pick up where you left off in your browser.</p>
       <div class="actions">
         <a class="primary" href={installGuide}>Install Velvet <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/Velvet-Project/velvet/releases">Beta releases</a>
+        <a href={release.notes}>Release notes · {release.tag}</a>
       </div>
     </div>
   </div>
@@ -49,7 +52,7 @@ const views = await Promise.all([
             <img src={library.src} srcset={library.srcSet.attribute} sizes="(min-width: 74rem) 70rem, 94vw" width={desktop.width} height={desktop.height} alt={alt} />
           </picture>
         </a>
-        <figcaption>{name} in Velvet Web · Development preview with sample media. <a href={href('credits/')}>Media credits</a></figcaption>
+        <figcaption>{name} in Velvet Web {captureVersion} · Sample library · <a href={href('credits/')}>Media credits</a></figcaption>
       </figure>
     ))}
   </section>
@@ -59,22 +62,24 @@ const views = await Promise.all([
     <div>
       <p>Set your hiking footage folder to <strong>Scenes</strong> and your movie folder to <strong>Films</strong>. Velvet keeps the clips and movies in separate catalogs without moving your files.</p>
       <p>Have both in one folder? Set a rule for a subfolder or pick a type for an individual video. The review inbox collects titles that still need a decision.</p>
+      <p><a href={href('help/library/')}>Add and scan your first folder</a></p>
     </div>
   </section>
   <section class="playback">
     <div>
-      <h2>Find a film by its details</h2>
-      <p>Tag <cite>Big Buck Bunny</cite> as “animation” and “short film” so you can find it even if you forget the title.</p>
-      <p>Add titles and artwork yourself, or connect the optional TMDB plugin to look up metadata for videos classified as films.</p>
+      <h2>Keep watching as you browse</h2>
+      <p>Start a film, then go back to your library. The mini-player keeps the film running in the corner while you choose what to watch next.</p>
+      <p>Search by title or filter by tag and studio. Add details and artwork yourself, or use the optional TMDB plugin for films.</p>
+      <p><a href={href('help/playback/')}>Read the playback guide</a></p>
     </div>
     <figure>
       <div class="stage">
-        <video controls muted playsinline preload="none" width="1280" height="720" poster={href('media/velvet-web-walkthrough-poster.jpg')} aria-label="Velvet Web playback walkthrough" aria-describedby="walkthrough">
-          <source src={href('media/velvet-web-walkthrough.mp4')} type="video/mp4" />
-          <a href={href('media/velvet-web-walkthrough.mp4')}>Watch the walkthrough</a>
+        <video id="walkthrough" controls muted playsinline preload="none" width="1280" height="720" poster={poster} aria-label="Velvet Web playback walkthrough" aria-describedby="walkthrough-caption">
+          <source src={walkthrough} type="video/mp4" />
+          <a href={walkthrough}>Watch the walkthrough</a>
         </video>
       </div>
-      <figcaption id="walkthrough">A viewer switches from Scenes to Films and plays Big Buck Bunny. 13 seconds, silent. <a href={href('credits/')}>Media credits</a></figcaption>
+      <figcaption id="walkthrough-caption">A viewer searches for “Bunny” and plays <cite>Big Buck Bunny</cite>. When they open Films, the video moves to the mini-player. 16 seconds, silent. <a href={href('credits/')}>Media credits</a></figcaption>
     </figure>
   </section>
   <section class="setup">
@@ -82,7 +87,7 @@ const views = await Promise.all([
     <div>
       <p>Velvet runs on a Linux server with Docker Compose. You’ll need a folder of videos and a reverse proxy with HTTPS. You can sign in as the administrator right away. For additional users, set up OpenID Connect.</p>
       <p>Velvet Project LLC develops the open-source server and web app. <a href={href('native-apps/')}>Native apps</a> are in development.</p>
-      <div class="actions"><a href="https://github.com/Velvet-Project/velvet">Source on GitHub</a><a href={href('contact/')}>Get help</a></div>
+      <div class="actions"><a href="https://github.com/Velvet-Project/velvet">Source on GitHub</a><a href={href('help/')}>Get help</a></div>
     </div>
   </section>
 </CompanyLayout>

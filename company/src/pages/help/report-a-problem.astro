@@ -1,0 +1,19 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href } from '../../lib/links';
+---
+<GuideLayout slug="report-a-problem">
+  <p class="lede">A report sent from Velvet Web goes only to the server you’re signed in to. Its administrators can read it. Velvet Project receives no copy.</p>
+  <h2>Send a report to your administrator</h2>
+  <ol>
+    <li>Open <strong>Settings → Help → Report a problem</strong>. If the option is missing, contact your administrator directly.</li>
+    <li>Describe the steps and what happened. For example, “I paused a video on my phone. When I reopened it, playback started from the beginning.”</li>
+    <li>Use <strong>View</strong> to inspect each item. Switch off anything you don’t want to share. Leave out screenshots that show private titles, faces or library artwork.</li>
+    <li>Check the description for names, paths, addresses and credentials. Choose <strong>Send</strong> only when you’re ready.</li>
+  </ol>
+  <p>Share the reference code privately with your administrator. To remove the report from your server early, open <strong>Settings → Help → Sent reports</strong> and choose <strong>Delete</strong>.</p>
+
+  <h2>Get help from the project</h2>
+  <p>For a repeatable bug or feature request, use the <a href={href('contact/')}>GitHub issue forms</a>. Issues are public. Include the version from <strong>Settings → About</strong>, your browser and steps using sample names. Keep logs, reports, reference codes and screenshots private.</p>
+  <p>If you think you’ve found a security vulnerability, <a href="https://github.com/Velvet-Project/velvet/security/advisories/new">report it privately on GitHub</a>.</p>
+</GuideLayout>

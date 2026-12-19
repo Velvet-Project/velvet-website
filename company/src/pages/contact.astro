@@ -1,13 +1,14 @@
 ---
 import CompanyLayout from '../layouts/CompanyLayout.astro';
+import { href } from '../lib/links';
 ---
 <CompanyLayout title="Contact — Velvet Project" description="Get help with Velvet Server and Web, report a bug or learn how to disclose a security issue privately." current="contact/">
   <h1 id="content" tabindex="-1">Contact</h1>
-  <p class="lede">Get help with Velvet Server and Web.</p>
+  <p class="lede">Start with the <a href={href('help/')}>Velvet help guides</a> for setup, imports and playback.</p>
   <h2>Questions, bugs and feature requests</h2>
   <p><a href="https://github.com/Velvet-Project/velvet/issues/new/choose">Open an issue on GitHub</a> and choose the form that fits. Issues are public. Use sample names and leave out personal details, library metadata, file paths, server addresses and credentials. Keep screenshots and diagnostic bundles out of public issues.</p>
   <h2>Help from your server administrator</h2>
-  <p>If your server allows reports, open <strong>Settings → Help → Report a problem</strong> in Velvet Web. Review each item before sending. Only your own server receives the report. Share the reference code with your administrator privately.</p>
+  <p>If your server allows reports, open <strong>Settings → Help → Report a problem</strong> in Velvet Web. <a href={href('help/report-a-problem/')}>Review each item before sending</a>. Only your own server receives the report. Share the reference code with your administrator privately.</p>
   <h2>Security reports</h2>
   <p>Read the <a href="https://github.com/Velvet-Project/velvet/security/policy">security policy</a> and <a href="https://github.com/Velvet-Project/velvet/security/advisories/new">report a vulnerability privately</a> through GitHub.</p>
   <h2>Company inquiries</h2>

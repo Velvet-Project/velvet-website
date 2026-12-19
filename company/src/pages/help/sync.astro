@@ -1,0 +1,22 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href } from '../../lib/links';
+---
+<GuideLayout slug="sync">
+  <p class="lede">With browser storage, a favorite you add on your phone stays on your phone. Server storage lets you see it on another device.</p>
+  <h2>Check what your account can save</h2>
+  <ol>
+    <li>Open <strong>Settings → About</strong> in Velvet Web. Look under <strong>Modules</strong> for <strong>User data</strong>.</li>
+    <li>If it’s <strong>Active</strong>, read the list of available features. Sign in to the same server with the same account on both devices.</li>
+    <li>Add a favorite on one device, then open your collection on the other. If the favorite is missing, check the module status there too.</li>
+  </ol>
+  <p>If the module is <strong>Unavailable</strong>, keep using your original browser. Signing in alone won’t transfer a browser-only collection. Clearing that browser’s site data can remove your local progress.</p>
+
+  <h2>Save a search</h2>
+  <p>If <strong>Saved searches</strong> appears under User data, run a search, choose <strong>Save search</strong> and give it a name. Reopen it from <strong>My Collection → Saved searches</strong>.</p>
+
+  <h2>Enable server storage as an administrator</h2>
+  <p>Open <strong>Administration → Plugins</strong> and find <strong>User Data</strong>. Review its permissions during installation or choose <strong>Data storage</strong> on the enabled plugin.</p>
+  <p>Check <strong>Store user data on this server</strong> and review what it can store before approving. This can include watch history, favorites, progress, playlists and settings. Some existing browser data may be imported. Tell viewers about the change first.</p>
+  <p>If the module still shows as unavailable, <a href={href('help/report-a-problem/')}>report what you see</a> without sharing your viewing history.</p>
+</GuideLayout>

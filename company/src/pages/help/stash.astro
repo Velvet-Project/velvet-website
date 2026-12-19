@@ -1,0 +1,23 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href } from '../../lib/links';
+import { guides } from '../../lib/guides';
+---
+<GuideLayout slug="stash">
+  <p class="lede">Velvet can read your catalog from Stash v0.31.1 or a JSON export ZIP. The import leaves your Stash installation and media files in place.</p>
+  <h2>Connect to Stash</h2>
+  <ol>
+    <li>On a new Velvet installation, <a href={href('help/library/')}>add the folders</a> that contain your existing videos. Check that Velvet can read the same files as Stash.</li>
+    <li>Open <strong>Administration → Advanced → Migrate from Stash</strong> and choose <strong>Connect to Stash</strong>.</li>
+    <li>Enter the address Velvet Server can use to reach Stash. Velvet adds <code>/graphql</code> for you. Enter the API key from your own Stash settings and select <strong>Test connection</strong>. A StashDB key won’t work.</li>
+    <li>Under <strong>Media folders</strong>, match each Stash folder to its Velvet location. If your files are one level down, enter the relative folder name as a prefix.</li>
+  </ol>
+  <p>For example, if Stash sees <code>/videos/trips</code> and Velvet sees the same files at <code>/media/trips</code>, match that Stash folder to the location at <code>/media</code> with the prefix <code>trips</code>.</p>
+
+  <h2>Use an export instead</h2>
+  <p>Choose <strong>Upload export ZIP</strong> in the same panel. Keep the standard Stash export folders and add <code>velvet-manifest.json</code> with the numeric local IDs. Follow the <a href={guides.stash.reference + '#use-an-export-zip'}>manifest example</a> while you still have access to Stash.</p>
+
+  <h2>Check the preview before applying</h2>
+  <p>Resolve missing files and ambiguous matches. If you change the connection or a folder mapping, generate a fresh preview. Apply only the preview you reviewed.</p>
+  <p>Keep Stash available while you check titles, tags and studios and play a few imported videos. Then <a href={href('help/backups/')}>create a Velvet backup</a>.</p>
+</GuideLayout>

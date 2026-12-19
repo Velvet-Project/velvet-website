@@ -1,0 +1,52 @@
+---
+import CompanyLayout from '../../layouts/CompanyLayout.astro';
+import ProductIcon from '../../components/ProductIcon.astro';
+import { guideGroups, guides } from '../../lib/guides';
+import { href, release } from '../../lib/links';
+---
+<CompanyLayout title="Help for Velvet Web and Server — Velvet Project" description="Sign in, play videos, install Velvet Server, scan folders, import from Stash and get help with your library." current="help/">
+  <div class="help-intro">
+    <h1 id="content" tabindex="-1">Velvet help</h1>
+    <p>Guides for <a href={release.notes}>{release.tag}</a> · <a href="https://github.com/Velvet-Project/velvet/releases">All releases</a></p>
+  </div>
+  <div class="groups">
+    {guideGroups.map(group => (
+      <section>
+        <h2><ProductIcon name={group.icon} />{group.title}</h2>
+        <ul>
+          {group.slugs.map(slug => (
+            <li>
+              <a href={href(`help/${slug}/`)}>
+                <strong>{guides[slug].title}</strong>
+                <span>{guides[slug].summary}</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <p>Still need help? <a href={href('contact/')}>See support options</a></p>
+</CompanyLayout>
+
+<style>
+  .help-intro { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .help-intro p { font-size: .9375rem; }
+  h1, p, ul { margin: 0; }
+  .groups { display: grid; gap: clamp(2.5rem, 6vw, 5rem); margin-block: 3rem; }
+  h2 { display: flex; align-items: center; gap: .75rem; margin: 0 0 1rem; font-size: 1.5rem; }
+  ul { padding: 0; list-style: none; border-block-start: 1px solid var(--accent); }
+  li { border-block-end: 1px solid var(--line); }
+  li a { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding-block: 1.2rem; color: var(--text); text-decoration: none; }
+  strong { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+  li a:is(:hover, :focus-visible) strong { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+  span { grid-column: 1; color: var(--muted); font-size: .9375rem; }
+  .arrow { grid-area: 1 / 2 / 3; align-self: center; color: var(--accent); font-size: 1.25rem; }
+  @media (min-width: 49rem) {
+    .groups { grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(4, 1fr); row-gap: 0; }
+    section { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+    ul { display: grid; grid-row: 2 / -1; grid-template-rows: subgrid; }
+    li a { height: 100%; align-content: center; }
+  }
+</style>
