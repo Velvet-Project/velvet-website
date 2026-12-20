@@ -8,9 +8,9 @@ Start with one device and one short video. Change one thing at a time so you kno
 
 ## The site won’t open
 
-Check the full HTTPS address with the administrator. Each library has its own server address. The Velvet Project site has no library sign-in.
+For a local install, open `http://127.0.0.1:13000` on the computer running Velvet. From another device, check the full HTTPS address with the administrator. Each library has its own server address. The Velvet Project site has no library sign-in.
 
-If you run the server, run `docker compose ps` from the folder containing `compose.yaml`. Check service health. If the services are running, verify the public address and [reverse proxy configuration](../install/#connect-your-proxy). Review logs privately on the server.
+If you run the server, run `docker compose ps` from the folder containing `compose.yaml`. Check service health. If the services are running, verify the public address and [reverse proxy configuration](../advanced-setup/#connect-your-proxy). Review logs privately on the server.
 
 ## Sign-in fails
 

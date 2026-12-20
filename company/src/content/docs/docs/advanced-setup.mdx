@@ -1,0 +1,73 @@
+---
+title: Advanced setup
+description: Configure remote access, sign-in, GPU acceleration or an external PostgreSQL database for Velvet.
+reference: deploy/compose/README.md
+---
+
+import ComposeExample from '../../../components/docs/ComposeExample.astro';
+import SetupBlock from '../../../components/docs/SetupBlock.astro';
+import { source } from '../../../lib/links';
+
+export const gpuOverlay = `services:
+  velvet-server:
+    devices:
+      - "\${VELVET_RENDER_DEVICE:-/dev/dri/renderD128}:/dev/dri/renderD128:rw"
+    group_add:
+      - "\${VELVET_RENDER_GID:?}"`;
+
+The [local installation](../install/) includes a database and uses software video conversion. Choose only the options you need.
+
+## Existing installations
+
+[Back up before updating](../backups/#update-server-and-web-together). Keep your original `.env`, Compose files and overrides. The setup block is for new installations. If you lose a key, restore it from your private backup.
+
+## Folder access
+
+On Linux, run `id -u` and `id -g` as the non-root user who can read your videos. Set `PUID` and `PGID` in `.env` to those numbers. Keep the video and data folders separate, with neither inside the other. Only the video folder mounts at `/media`, read-only.
+
+## Connect your proxy
+
+To open Velvet on another device, point a domain at an HTTPS reverse proxy. Keep the local port private. Set these values in `.env`, using your own HTTPS address without a path or trailing slash.
+
+```ini
+VELVET_PUBLIC_URL=https://velvet.example.com
+VELVET_WEB_BEHIND_PROXY=true
+```
+
+Velvet now trusts forwarded headers from anyone who can reach Web directly. On shared hosts or networks, <a href={source('deploy/compose/README.md#client-addresses-behind-a-proxy-or-cdn')}>check the proxy trust settings</a> before enabling this option.
+
+### Proxy on the host
+
+Keep the [local Compose file](../install/#compose-file). Forward HTTPS requests to `http://127.0.0.1:13000`.
+
+### Proxy in Docker
+
+Use this version of `compose.yaml` in place of the local example. It publishes no host port. Add `VELVET_PROXY_NETWORK=velvet-proxy` to `.env`, replacing `velvet-proxy` with the existing network shared only by the proxy and Velvet Web. Forward requests to `http://velvet-web:3000`.
+
+<ComposeExample dockerProxy />
+
+After configuring either proxy, run `docker compose up -d` and open your HTTPS address.
+
+## Additional viewers
+
+Keep the administrator password private. For other viewers, configure OpenID Connect (OIDC) and register your HTTPS address followed by `/auth/callback`. Follow the <a href={source('apps/web/docs/oidc-providers.md')}>provider instructions</a> to set the client and roles.
+
+## GPU acceleration
+
+For an Intel or AMD GPU on Linux, find the render device under `/dev/dri/`. Save this <a href={source('deploy/compose/compose.gpu.yaml')}>GPU configuration</a> beside `compose.yaml` as `compose.gpu.yaml`.
+
+<SetupBlock label="compose.gpu.yaml" lang="yaml" code={gpuOverlay} />
+
+Set `VELVET_RENDER_DEVICE` to the device path and `VELVET_RENDER_GID` to the group ID from `stat -c %g /dev/dri/renderD128`, substituting your device. In `.env` set `COMPOSE_FILE=compose.yaml:compose.gpu.yaml` or append `:compose.gpu.yaml` to your existing list. Run `docker compose up -d`. For NVIDIA, see the <a href={source('apps/server/deploy/compose/accelerators.md')}>accelerator guide</a>.
+
+## External PostgreSQL
+
+**Development branch only.** The release used in this guide includes PostgreSQL. Its Compose files do not include the external database option.
+
+The [external PostgreSQL guide](https://github.com/Velvet-Project/velvet/blob/521e06febd54a9997bff4fd0abfecb9de907f988/deploy/compose/README.md#external-postgresql) covers the matching Compose files, database role and certificate setup. The overlay defaults to `verify-full`, which verifies the certificate and hostname. Keep the role password in `VELVET_POSTGRES_PASSWORD`, separate from `VELVET_DATABASE_DSN`.
+
+Changing the connection does not move an existing catalog. Back up and transfer the database separately before switching.
+
+## Troubleshooting
+
+If you can’t connect, [check the address and service health](../troubleshooting/#the-site-wont-open). Keep logs private and never attach `.env` to a support request.

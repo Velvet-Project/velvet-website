@@ -34,7 +34,7 @@ export default defineConfig({
           'docs/getting-started', 'docs/playback', 'docs/verticals', 'docs/sync', 'docs/privacy', 'docs/native-apps',
         ] },
         { label: 'Run a server', items: [
-          'docs/install', 'docs/library', 'docs/stash', 'docs/plugins', 'docs/backups',
+          'docs/install', 'docs/advanced-setup', 'docs/library', 'docs/stash', 'docs/plugins', 'docs/backups',
         ] },
         { label: 'Help and reference', items: [
           'docs/troubleshooting', 'docs/report-a-problem', 'docs/developers', 'docs/releases',

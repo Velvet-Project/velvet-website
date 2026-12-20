@@ -1,6 +1,6 @@
 ---
 import GuideLayout from '../../layouts/GuideLayout.astro';
-import { href, installGuide } from '../../lib/links';
+import { href } from '../../lib/links';
 ---
 <GuideLayout slug="getting-started">
   <p class="lede">Your copy of Velvet Web lives at your server’s address. You can open it in a browser on your phone or computer.</p>
@@ -13,9 +13,9 @@ import { href, installGuide } from '../../lib/links';
   <p>Only see username and password fields? Those are for the server administrator. Ask them to check that sign-in for additional users is enabled.</p>
 
   <h2>If you run the server</h2>
-  <p>Open the address you set in <code>VELVET_PUBLIC_URL</code>. Enter the administrator username and password from the <code>.env</code> file beside <code>compose.yaml</code> and choose <strong>Sign in</strong>. You can select <strong>Later</strong> during plugin setup and <a href={href('help/library/')}>add your folders</a> right away.</p>
-  <p>For additional accounts, <a href={installGuide + '#4-set-up-sign-in'}>configure OpenID Connect</a>. Keep the administrator credentials private.</p>
+  <p>For a local install, open <code>http://127.0.0.1:13000</code> on the computer running Velvet. For remote access, use the HTTPS address in <code>VELVET_PUBLIC_URL</code>. Enter the administrator username and password from the <code>.env</code> file beside <code>compose.yaml</code> and choose <strong>Sign in</strong>. You can select <strong>Later</strong> during plugin setup and <a href={href('help/library/')}>add your folders</a> right away.</p>
+  <p>For additional accounts, <a href={href('docs/advanced-setup/#additional-viewers')}>configure OpenID Connect</a>. Keep the administrator credentials private.</p>
 
   <h2>If the page won’t open</h2>
-  <p>Check the address with your administrator. If you manage the installation, run <code>docker compose ps</code> from your Compose folder and check that the services are healthy. If they are, check the domain and HTTPS proxy against the <a href={href('docs/install/#connect-your-proxy')}>setup guide</a>.</p>
+  <p>Check the address with your administrator. If you manage the installation, run <code>docker compose ps</code> from your Compose folder and check that the services are healthy. For more help, <a href={href('docs/troubleshooting/#the-site-wont-open')}>check the address and proxy settings</a>.</p>
 </GuideLayout>

@@ -1,38 +1,24 @@
 ---
-title: Install Velvet with Docker Compose
+title: Install Velvet
 sidebar:
   label: Install with Docker Compose
-description: Set up Velvet Server and Velvet Web with Docker Compose and one administrator password.
+description: Run Velvet Server and Velvet Web on your Linux computer with Docker Compose and OpenSSL.
 reference: deploy/compose/README.md
+tableOfContents: false
 ---
 
-import { Code } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 import ComposeExample from '../../../components/docs/ComposeExample.astro';
-import { release, source } from '../../../lib/links';
+import SetupBlock from '../../../components/docs/SetupBlock.astro';
+import { release } from '../../../lib/links';
 
-Start in an empty folder on your Linux server (amd64 or arm64). You’ll need Docker Compose, OpenSSL and an HTTPS reverse proxy. You’ll create two files here, `compose.yaml` and `.env`.
-
-Already running Velvet? [Back up before updating](../backups/#update-server-and-web-together).
-
-## Compose file
-
-Choose where your reverse proxy runs, then copy the full example into `compose.yaml`. Velvet mounts your video folder read-only.
-
-<ComposeExample />
-
-<small>Adapted from the <a href={source('deploy/compose/compose.yaml')}>Velvet Compose configuration</a> · <a href={source('LICENSE')}>AGPL-3.0-only</a></small>
-
-## Create your .env file
-
-Run this block once in the folder with `compose.yaml`. OpenSSL generates separate keys on your server and saves them in a private `.env` file. If you already have one, the command leaves it untouched.
-
-<Code lang="sh" title="Run in your terminal" code={`(
+export const createEnv = `(
   set -e
   tmp=$(mktemp .env.XXXXXX)
   trap 'rm -f "$tmp"' EXIT
   cat > "$tmp" <<EOF
 VELVET_VERSION=${release.tag}
-VELVET_PUBLIC_URL=https://velvet.example.com
+VELVET_PUBLIC_URL=http://127.0.0.1:13000
 VELVET_MEDIA_PATH=/srv/media
 VELVET_DATA_PATH=/srv/velvet/data
 PUID=1000
@@ -53,40 +39,40 @@ VELVET_USER_DATA_KEY=$(openssl rand -base64 32)
 EOF
   if grep -q '^VELVET_[^=]*=$' "$tmp"; then echo "OpenSSL failed" >&2; exit 1; fi
   ln "$tmp" .env
-)`} />
+)`;
 
-## Set your password, URL and folders
+You’ll need a Linux computer (amd64 or arm64) with Docker Compose and OpenSSL. This setup keeps your library local to that computer.
 
-Open `.env` in a text editor. Leave the generated values alone.
+Already running Velvet? [Update your existing installation](../backups/#update-server-and-web-together).
 
-- Enter your administrator password between the single quotes in `VELVET_ADMIN_PASSWORD=''`. Use at least 12 printable characters. The quotes keep `$` and `#` literal.
-- Set `VELVET_PUBLIC_URL` to your HTTPS address, without a path or trailing slash.
-- Set `VELVET_MEDIA_PATH` to your existing video folder. Give `VELVET_DATA_PATH` its own empty folder for the database, previews and backups. Use absolute paths and keep these folders separate from each other and from your Compose folder.
-- Set `PUID` and `PGID` to the numeric IDs of a non-root user and group that can read your videos. Run `id -u` and `id -g` as that user to find them.
+<Steps>
 
-### Connect your proxy
+1. **<span id="compose-file">Save `compose.yaml`.</span>** Copy the file below into an empty folder.
 
-- **On the host** — Forward requests to `http://127.0.0.1:13000`.
-- **In Docker** — Add `VELVET_PROXY_NETWORK=velvet-proxy` to `.env`, replacing `velvet-proxy` with the name of your proxy’s existing Docker network. Forward requests to `http://velvet-web:3000`.
+   <ComposeExample />
 
-Velvet Web trusts forwarded headers in this setup. Keep its port private and the proxy network dedicated to Velvet. On a shared host or network, review the <a href={source('deploy/compose/README.md#client-addresses-behind-a-proxy-or-cdn')}>proxy trust settings</a> before starting.
+2. **<span id="create-your-env-file">Create `.env`.</span>** Run this block in a terminal in the same folder. It generates your secrets locally and leaves an existing `.env` untouched.
 
-## Start Velvet
+   <SetupBlock label="OpenSSL commands" lang="sh" code={createEnv} />
 
-Run this command in the folder with `compose.yaml` and `.env`.
+3. **Edit `.env`.** Leave the generated keys and local address in place.
 
-```sh
-docker compose up -d
-```
+   - `VELVET_ADMIN_PASSWORD` — Enter at least 12 printable characters between the quotes.
+   - `VELVET_MEDIA_PATH` — Enter the full path to your videos. Velvet reads them without changing them.
+   - `VELVET_DATA_PATH` — Enter the full path to an empty folder separate from your videos and Compose files.
 
-Docker fetches any missing images and starts Velvet in the background. You can check progress with `docker compose ps`.
+   Keep a private backup of `.env` off the server. [Check folder access](../advanced-setup/#folder-access) if your user or group ID differs from `1000`.
 
-**Keep a private copy of `.env` off the server.** It contains your password in plain text, plus the keys needed to restore encrypted backups and read stored credentials. Never include it in a support request.
+4. **<span id="start-velvet">Start Velvet.</span>** Run this in the same folder.
 
-Once `velvet-web`, `velvet-server`, `postgres` and `valkey` are healthy, open your HTTPS address. Sign in as `admin` with the password you chose. You can choose **Later** during plugin setup.
+   ```sh
+   docker compose up -d
+   ```
 
-[Add one folder](../library/) and play a short video before adding the rest of your collection.
+   Open `http://127.0.0.1:13000` on this computer, sign in as `admin` and [add your first folder](../library/).
 
-### Additional viewers
+</Steps>
 
-The local administrator can sign in without an identity provider. For other viewers, configure OpenID Connect (OIDC). Register your public URL followed by `/auth/callback` as the redirect URI. Use the <a href={source('apps/web/docs/oidc-providers.md')}>provider instructions</a> to configure roles and the client. Keep the administrator credentials private.
+## Other setups
+
+<span id="connect-your-proxy">[Access from another device](../advanced-setup/#connect-your-proxy)</span> · <span id="additional-viewers">[Additional viewers](../advanced-setup/#additional-viewers)</span> · [GPU acceleration](../advanced-setup/#gpu-acceleration) · [External PostgreSQL](../advanced-setup/#external-postgresql) · [Troubleshooting](../troubleshooting/#the-site-wont-open)

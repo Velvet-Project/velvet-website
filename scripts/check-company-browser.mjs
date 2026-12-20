@@ -114,7 +114,8 @@ try {
         assert.doesNotMatch(await page.locator('article .back').textContent(), /\bv\d+\./);
         if (route === 'help/install/') {
           assert.match(copy, /compose\.yaml/);
-          assert.doesNotMatch(copy, /download|\.sh\b|VELVET_VERSION/i);
+          assert.doesNotMatch(copy, /download|\.sh\b|VELVET_VERSION|openssl rand|docker compose up/i);
+          assert.equal(await page.getByRole('link', { name: 'advanced setup' }).getAttribute('href'), base + '/docs/advanced-setup/');
         }
         assert.equal(await page.getByRole('link', { name: 'Read the full guide in Velvet Docs' }).getAttribute('href'),
           base + '/' + route.replace('help/', 'docs/'));

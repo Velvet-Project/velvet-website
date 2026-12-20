@@ -1,6 +1,10 @@
 ---
-import { Code, Tabs, TabItem } from '@astrojs/starlight/components';
+import SetupBlock from './SetupBlock.astro';
+import { source } from '../../lib/links';
 import services from '../../assets/compose-services.yaml?raw';
+
+interface Props { dockerProxy?: boolean }
+const { dockerProxy = false } = Astro.props;
 
 const networks = `
 networks:
@@ -23,30 +27,11 @@ ${networks}
     external: true
     name: \${VELVET_PROXY_NETWORK:?}`;
 ---
-<div data-pagefind-ignore>
-  <Tabs>
-    <TabItem label="On the host">
-      <div class="compose" tabindex="0" role="region" aria-label="Compose file for a proxy on the host">
-        <Code lang="yaml" title="compose.yaml" code={host} />
-      </div>
-    </TabItem>
-    <TabItem label="In Docker">
-      <div class="compose" tabindex="0" role="region" aria-label="Compose file for a proxy in Docker">
-        <Code lang="yaml" title="compose.yaml" code={docker} />
-      </div>
-    </TabItem>
-  </Tabs>
-</div>
+<SetupBlock label="compose.yaml" lang="yaml" code={dockerProxy ? docker : host}>
+  <small>Adapted from <a href={source('deploy/compose/compose.yaml')}>Velvet Project</a> · <a href={source('LICENSE')}>AGPL-3.0-only</a></small>
+</SetupBlock>
 
 <style>
-  .compose {
-    max-block-size: min(52svh, 30rem);
-    overflow: auto;
-    border-radius: .5rem;
-  }
-
-  .compose :global(.expressive-code .frame.has-title:not(.is-terminal) :is(.header, .copy)) {
-    position: sticky;
-    inset-block-start: 0;
-  }
+  small { display: block; padding: .6rem 1rem; }
+  a { color: var(--sl-color-text-accent); }
 </style>

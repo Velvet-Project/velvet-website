@@ -1,17 +1,9 @@
 ---
 import GuideLayout from '../../layouts/GuideLayout.astro';
+import { href } from '../../lib/links';
 ---
 <GuideLayout slug="install">
-  <p class="lede">One Docker Compose setup runs Velvet Server and Velvet Web. You choose the administrator password. OpenSSL generates the other secrets on your server.</p>
-  <h2>What you’ll need</h2>
-  <p>Use an amd64 or arm64 Linux server with Docker Compose and OpenSSL. Point your domain at an HTTPS reverse proxy on the host or in Docker.</p>
-  <p>Keep your video folder separate from the empty folder Velvet will use for its database, previews and backups. Velvet reads your videos without changing them.</p>
-  <h2>First installation</h2>
-  <ol>
-    <li>Copy <code>compose.yaml</code> from the full guide into an empty folder.</li>
-    <li>Run the OpenSSL block in that folder to create a private <code>.env</code> file.</li>
-    <li>Edit <code>.env</code> to set your password, HTTPS address and folder paths.</li>
-    <li>Run <code>docker compose up -d</code>.</li>
-  </ol>
-  <p>Keep a protected copy of <code>.env</code> off the server so you can restore your library later.</p>
+  <p class="lede">Start on one Linux computer with Docker Compose and OpenSSL. Your library stays on that computer. You can set up access from other devices later.</p>
+  <p>The guide below includes the full <code>compose.yaml</code> and one command block to create <code>.env</code>. Choose your administrator password and two separate folders for videos and Velvet data.</p>
+  <p>Already running Velvet? <a href={href('docs/backups/#update-server-and-web-together')}>Update your existing installation</a>. For remote access, a GPU or an external database, see <a href={href('docs/advanced-setup/')}>advanced setup</a>.</p>
 </GuideLayout>

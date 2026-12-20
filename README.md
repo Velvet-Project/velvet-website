@@ -83,9 +83,10 @@ Change `captureVersion` only when refreshing the screenshots and walkthrough.
 
 For each release, compare the inline examples in `/docs/install/` against the
 tagged `deploy/compose/` configuration and the OpenSSL block in `docs/install.md`.
+The first install uses the loopback URL and leaves proxy trust off.
 Run the copied block in a disposable folder. Verify that rerunning it preserves the
 original `.env`. Set a test password, then run `docker compose config --quiet`
-with the copied `compose.yaml` from each proxy tab.
+with the local `compose.yaml` and the Docker proxy variant in `/docs/advanced-setup/`.
 Keep secrets and rendered configuration out of the site and its logs.
 
 Help pages live under `company/src/pages/help/`. Add each guide to

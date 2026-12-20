@@ -49,22 +49,42 @@ export async function checkDocs(page, home, width, waitForReveal, release) {
   const instructions = await page.locator('main').innerText();
   assert.doesNotMatch(instructions, /git clone|curl |download|\.sh\b|smoke\.mjs|raw\.githubusercontent\.com/i);
   assert.equal(await page.locator('main a[download]').count(), 0);
-  assert.doesNotMatch(instructions, /python|start\.py/i);
+  assert.doesNotMatch(instructions, /python|start\.py|VELVET_PROXY_NETWORK|openssl rand|ghcr\.io/i);
+  assert.equal(await page.locator('main .sl-steps > li').count(), 4);
+  assert.equal(await page.locator('main details[open]').count(), 0);
+  assert.match(instructions, /http:\/\/127\.0\.0\.1:13000/);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `.impeccable/review/docs-install-${width}.png` });
 
-  // Exercise the copy buttons without touching the system clipboard.
-  await page.evaluate(() => {
+  // Exercise copy without touching the system clipboard.
+  const mockClipboard = () => page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async text => { window.copiedCode = text; } },
     });
   });
   const copiedCode = async button => {
+    await page.evaluate(() => { window.copiedCode = null; });
     await button.click();
     return page.evaluate(() => window.copiedCode);
   };
+  const copyBlock = async label => {
+    const toggle = page.locator('main').getByText(label, { exact: true }).and(page.locator('summary'));
+    const button = page.getByRole('button', { name: 'Copy ' + label, exact: true });
+    const copy = await copiedCode(button);
+    const details = toggle.locator('..');
+    assert.equal(await details.getAttribute('open'), null);
+    await toggle.press('Enter');
+    assert.ok(await details.locator('pre').isVisible());
+    assert.equal(copy, await details.locator('pre').textContent());
+    await toggle.press('Space');
+    assert.ok(await details.locator('pre').isHidden());
+    return copy;
+  };
+  await mockClipboard();
   assert.equal(await copiedCode(page.locator('main button[data-code^="docker compose"]')), 'docker compose up -d');
-  const settings = await copiedCode(page.locator('main button[data-code*="openssl rand"]'));
+  const settings = await copyBlock('OpenSSL commands');
+  assert.ok(settings.includes('VELVET_PUBLIC_URL=http://127.0.0.1:13000'));
+  assert.ok(settings.includes('ln "$tmp" .env'));
   assert.ok(settings.split('\n').includes('VELVET_VERSION=' + release));
   assert.match(settings, /^VELVET_ADMIN_USERNAME=admin$/m);
   assert.match(settings, /^VELVET_ADMIN_PASSWORD=''$/m);
@@ -74,26 +94,26 @@ export async function checkDocs(page, home, width, waitForReveal, release) {
     assert.equal(format, name.endsWith('_KEY') ? 'base64' : 'hex');
     assert.equal(bytes, name === 'WEB_SESSION_SECRET' ? '64' : '32');
   }
-  for (const name of ['On the host', 'In Docker']) {
-    const tab = page.getByRole('tab', { name, selected: true });
-    assert.ok(await tab.isVisible());
-    const panel = page.getByRole('tabpanel', { name });
-    const region = panel.getByRole('region');
-    await region.evaluate(el => { el.scrollTop = el.scrollHeight; });
-    const yaml = await copiedCode(panel.getByRole('button', { name: 'Copy to clipboard' }));
+  const local = await copyBlock('compose.yaml');
+  assert.match(local, /127\.0\.0\.1:13000:3000/);
+  assert.ok(local.includes('VELVET_WEB_BEHIND_PROXY:-false'));
+  assert.doesNotMatch(local, /VELVET_PROXY_NETWORK/);
+  await page.getByRole('link', { name: 'Access from another device', exact: true }).click();
+  await page.waitForURL(home + 'docs/advanced-setup/#connect-your-proxy');
+  await waitForReveal();
+  await mockClipboard();
+  const docker = await copyBlock('compose.yaml');
+  assert.doesNotMatch(docker, /ports:/);
+  assert.match(docker, /VELVET_PROXY_NETWORK/);
+  assert.match(await copyBlock('compose.gpu.yaml'), /^services:\n  velvet-server:\n    devices:/);
+  assert.match(await page.locator('main').innerText(), /verify-full/);
+  for (const yaml of [local, docker]) {
     assert.doesNotMatch(yaml, /smoke\.mjs|\.sh\b|\.\/compose/);
     for (const key of ['ADMIN_PASSWORD', 'POSTGRES_PASSWORD', 'BOOTSTRAP_DEVICE_TOKEN', 'DEVICE_TOKEN_SECRET',
       'WEB_SESSION_SECRET', 'METADATA_CREDENTIAL_KEY', 'WEB_ENCRYPTION_KEY']) assert.ok(yaml.includes('VELVET_' + key + ':?}'), key);
     for (const key of ['DEVICE_CREDENTIAL_KEY', 'PROTOCOL_SERVICE_TOKEN', 'BACKUP_ENCRYPTION_KEY', 'USER_DATA_KEY'])
       assert.ok(yaml.includes('VELVET_' + key + ':-}'), key);
     for (const [, key] of generated) assert.ok(yaml.includes('VELVET_' + key + ':'), key);
-    if (name === 'On the host') {
-      assert.match(yaml, /127\.0\.0\.1:13000:3000/);
-      await tab.press('ArrowRight');
-    } else {
-      assert.doesNotMatch(yaml, /ports:/);
-      assert.match(yaml, /VELVET_PROXY_NETWORK/);
-    }
   }
 
   for (const route of docs) {
@@ -108,6 +128,9 @@ export async function checkDocs(page, home, width, waitForReveal, release) {
     assert.equal(await page.locator('meta[name="referrer"]').getAttribute('content'), 'no-referrer');
     assert.equal(await page.locator('a.docs-title').getAttribute('href'), base + 'docs/');
     assert.equal(await page.getByRole('link', { name: 'Quick help', exact: true }).getAttribute('href'), base + 'help/');
+    await page.locator('main .setup-block details').evaluateAll(items => {
+      for (const item of items) item.open = true;
+    });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, context);
     const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     assert.deepEqual(audit.violations.map(item => ({ id: item.id, nodes: item.nodes.map(n => n.target) })), [], context);

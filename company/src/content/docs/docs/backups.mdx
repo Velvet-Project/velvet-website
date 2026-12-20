@@ -30,7 +30,7 @@ Use a separate, empty installation. Run `backup plan` and check the target befor
 
 1. Record both current versions and review the [release notes](../releases/). Follow any version-specific steps before making changes.
 2. Verify the backup and keep the previous images, configuration and keys. Check for local image overrides.
-3. Compare your setup with the [Compose example](../install/#compose-file) for your proxy. Preserve your paths, custom settings and existing secrets. If your installation uses separate override files, keep those in place.
+3. Compare your setup with the [local Compose file](../install/#compose-file) or the [Docker proxy example](../advanced-setup/#proxy-in-docker). Preserve your paths, custom settings and existing secrets. If your installation uses separate override files, keep those in place.
 4. Set `VELVET_VERSION` in your existing `.env` to the target tag. Check the release notes for any new settings. If a key is missing, restore it from your protected copy before continuing. Run these commands in your original Compose folder.
 
 ```sh

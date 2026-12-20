@@ -4,7 +4,7 @@ description: Open Velvet Web, choose the right sign-in method and check that the
 reference: docs/install.md#4-set-up-sign-in
 ---
 
-Open your Velvet Server’s HTTPS address in a browser. Each server has its own address and accounts. You won’t need to register with Velvet Project.
+Open your Velvet Server’s address in a browser. Each server has its own address and accounts. You won’t need to register with Velvet Project.
 
 ## Someone shared a server with me
 
@@ -17,9 +17,9 @@ If you only see a username and password form, ask the administrator to check sig
 
 ## I run the server
 
-Open the address you set in `VELVET_PUBLIC_URL`. Use the administrator credentials from `.env` beside `compose.yaml`. You can choose **Later** on the plugin setup screen and [scan a folder](../library/) first.
+On the computer running Velvet, open `http://127.0.0.1:13000` for a local install. If you configured a proxy, open the HTTPS address you set in `VELVET_PUBLIC_URL`. Use the administrator credentials from `.env` beside `compose.yaml`. You can choose **Later** on the plugin setup screen and [scan a folder](../library/) first.
 
-For other viewers, [configure additional accounts](../install/#additional-viewers) through your identity provider. Give each viewer their own account so they can keep separate favorites and progress.
+For other viewers, [configure additional accounts](../advanced-setup/#additional-viewers) through your identity provider. Give each viewer their own account so they can keep separate favorites and progress.
 
 ## Try a video
 
