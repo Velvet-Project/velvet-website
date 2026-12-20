@@ -23,14 +23,14 @@ const views = await Promise.all([
 <CompanyLayout title="Velvet Project — Self-hosted video library" description="Organize your own videos with Velvet. Browse scenes and films, search by tag and watch in a browser with a self-hosted, open-source video library." current="home">
   <div class="intro">
     <div>
-      <p class="eyebrow">Velvet Server &amp; Web · Public beta</p>
+      <p class="eyebrow">Velvet Server &amp; Web{release.tag.includes('-beta.') && ' · Public beta'}</p>
       <h1 id="content" tabindex="-1">Your video library, <span>on your server.</span></h1>
     </div>
     <div>
       <p class="lede">Point Velvet at your video folders. Browse by thumbnail, search by tag and pick up where you left off in your browser.</p>
       <div class="actions">
         <a class="primary" href={installGuide}>Install Velvet <span aria-hidden="true">↗</span></a>
-        <a href={release.notes}>Release notes · {release.tag}</a>
+        <a href={release.notes}>Release notes</a>
       </div>
     </div>
   </div>
@@ -52,7 +52,7 @@ const views = await Promise.all([
             <img src={library.src} srcset={library.srcSet.attribute} sizes="(min-width: 74rem) 70rem, 94vw" width={desktop.width} height={desktop.height} alt={alt} />
           </picture>
         </a>
-        <figcaption>{name} in Velvet Web {captureVersion} · Sample library · <a href={href('credits/')}>Media credits</a></figcaption>
+        <figcaption>{name} in Velvet Web · Sample library · <a href={href('credits/')}>Media credits</a></figcaption>
       </figure>
     ))}
   </section>

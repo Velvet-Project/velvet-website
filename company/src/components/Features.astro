@@ -1,11 +1,9 @@
 ---
 import ProductIcon from './ProductIcon.astro';
-import { href, release } from '../lib/links';
-const date = new Date(release.published).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+import { href } from '../lib/links';
 ---
 <section class="features" aria-labelledby="features">
   <h2 id="features" tabindex="-1">Features</h2>
-  <p class="availability">Public beta <a href={release.notes}>{release.tag}</a> · Released <time datetime={release.published}>{date}</time></p>
   <div class="products">
     <div>
       <h3><ProductIcon name="server" />Velvet Server</h3>
@@ -28,9 +26,8 @@ const date = new Date(release.published).toLocaleDateString('en-US', { dateStyle
 
 <style>
   .features { margin-block-start: clamp(2rem, 4vw, 4rem); }
-  #features { inline-size: fit-content; margin-block-end: .4rem; scroll-margin-block-start: 2rem; }
+  #features { inline-size: fit-content; scroll-margin-block-start: 2rem; }
   #features:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .availability { margin: 0; }
   .products { display: grid; gap: clamp(2rem, 6vw, 5rem); margin-block-start: 2rem; }
   h3 {
     display: flex;

@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import CompanyLayout from '../layouts/CompanyLayout.astro';
 import ProductIcon from '../components/ProductIcon.astro';
-import { href, installGuide, captureVersion } from '../lib/links';
+import { href, installGuide } from '../lib/links';
 import webPreview from '../assets/velvet-web-scenes-mobile.png';
 ---
 <CompanyLayout title="Native Apps · Coming soon — Velvet Project" description="See which phones, tablets, computers, TVs and headsets we’re building Velvet apps for, and learn how to use Velvet Web today." current="native-apps/">
@@ -38,7 +38,7 @@ import webPreview from '../assets/velvet-web-scenes-mobile.png';
       </div>
     </div>
     <figure>
-      <figcaption>Velvet Web {captureVersion} in a mobile browser<br />Sample library · <a href={href('credits/')}>Media credits</a></figcaption>
+      <figcaption>Velvet Web in a mobile browser<br />Sample library · <a href={href('credits/')}>Media credits</a></figcaption>
       <div class="stage">
         <Image src={webPreview} loading="eager" widths={[390, 780, 1170]} sizes="(max-width: 23rem) 85vw, 20rem" format="webp" quality={90} alt="Velvet Web in a mobile browser showing six wildlife clips in a two-column Scenes grid." />
       </div>

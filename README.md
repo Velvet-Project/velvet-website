@@ -42,8 +42,9 @@ Configure the custom domain in Pages before changing its DNS. Follow GitHub's
 ## Releases and help
 
 The site builds without a live GitHub request. For a new public release, check the
-[published tag and UTC date](https://github.com/Velvet-Project/velvet/releases)
-and update `company/src/lib/links.ts`. Check the release notes, menu labels and
+[published tag](https://github.com/Velvet-Project/velvet/releases)
+and update `company/src/lib/links.ts`. Keep version numbers in pinned URLs, install
+settings and version-specific instructions. Check the release notes, menu labels and
 linked source documents at that tag before updating the feature list and guides.
 Change `captureVersion` only when refreshing the screenshots and walkthrough.
 

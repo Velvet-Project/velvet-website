@@ -60,6 +60,11 @@ try {
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       assert.equal(await page.locator('a[href^="mailto:"]').count(), 0, 'Only verified email contacts may be advertised');
       assert.equal(await page.locator('script').count(), 0, 'Company pages need no client scripts');
+      // Check both catalog captions, including the one hidden by the selector.
+      const copy = await page.locator('main').textContent();
+      if (!['help/install/', 'help/backups/', 'help/stash/'].includes(route)) {
+        assert.doesNotMatch(copy, /\bv\d+\.\d+\.\d+/, `${route}: keep version numbers in technical instructions`);
+      }
       for (const nav of [primary, footer]) {
         for (const [name, path] of [['Features', '#features'], ['Native Apps', 'native-apps/'], ['Help', 'help/']]) {
           const link = nav.getByRole('link', { name, exact: true });
@@ -95,6 +100,11 @@ try {
       }
       if (helpRoutes.includes(route)) {
         assert.equal(await primary.locator('[aria-current="location"]').textContent(), 'Help');
+        assert.doesNotMatch(await page.locator('article .back').textContent(), /\bv\d+\./);
+        if (route === 'help/install/') {
+          assert.equal(copy.split(release).length - 1, 1);
+          assert.ok(await page.getByText(`VELVET_VERSION=${release}`, { exact: true }).isVisible());
+        }
         const current = page.getByRole('navigation', { name: 'Help guides' }).locator('[aria-current="page"]');
         assert.equal(await current.getAttribute('href'), `${base}/${route}`);
         assert.equal(await current.textContent(), await page.locator('article h1').textContent());
@@ -102,14 +112,14 @@ try {
         if (route === 'help/library/') await page.screenshot({ path: `.impeccable/review/library-guide-${width}.png`, fullPage: true });
       }
       if (route === '') {
-        const notes = page.getByRole('link', { name: /^Release notes/ });
+        const notes = page.getByRole('link', { name: 'Release notes', exact: true });
         const url = await notes.getAttribute('href');
         release = url.split('/').pop();
         assert.match(release, /^v\d+\.\d+\.\d+(-beta\.\d+)?$/);
         assert.equal(url, `${project}/releases/tag/${release}`);
-        assert.ok((await notes.textContent()).includes(release));
-        assert.equal(await page.locator('.features a').first().getAttribute('href'), url);
-        assert.match(await page.locator('.features time').getAttribute('datetime'), /^\d{4}-\d{2}-\d{2}$/);
+        assert.equal((copy.match(/Public beta/gi) || []).length, release.includes('-beta.') ? 1 : 0);
+        assert.equal(await page.getByRole('link', { name: 'Install Velvet' }).getAttribute('href'),
+          `${project}/blob/${release}/docs/install.md`);
         assert.equal(await page.getByRole('link', { name: 'Get help' }).getAttribute('href'), `${base}/help/`);
         const scenes = page.getByRole('radio', { name: 'Scenes' });
         const films = page.getByRole('radio', { name: 'Films' });

@@ -13,7 +13,7 @@ import { href, installGuide, release, source } from '../../lib/links';
   <p>The backup includes your database, catalog and installed plugins. It excludes problem reports, generated previews and some sensitive plugin data. For Velvet-managed originals, review the <code>--include-managed-media</code> option. Back up your own media folders separately.</p>
 
   <h2>Update Server and Web together</h2>
-  <p>Read the <a href={release.notes}>{release.tag} release notes</a> and check free space. If you’re upgrading from v0.4.0-beta.2, stop writes first. Back up PostgreSQL, persistent data, configuration and encryption keys together. Verify the restore in isolation and keep both previous images in case you need to roll back.</p>
+  <p>Read the <a href={release.notes}>release notes</a> and check free space. If you’re upgrading from v0.4.0-beta.2, stop writes first. Back up PostgreSQL, persistent data, configuration and encryption keys together. Verify the restore in isolation and keep both previous images in case you need to roll back.</p>
   <p>Check for local image overrides in <code>release.env</code>. Follow the <a href={installGuide + '#later-updates'}>update instructions</a> to refresh the files, set <code>VELVET_VERSION</code>, generate any new secrets and run preflight before starting the matching images.</p>
 
   <h2>Check the result</h2>

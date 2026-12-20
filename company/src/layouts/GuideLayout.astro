@@ -1,7 +1,7 @@
 ---
 import CompanyLayout from './CompanyLayout.astro';
 import { guides, guideGroups, type Guide } from '../lib/guides';
-import { href, release } from '../lib/links';
+import { href } from '../lib/links';
 
 interface Props { slug: Guide }
 const { slug } = Astro.props;
@@ -10,7 +10,7 @@ const guide = guides[slug];
 <CompanyLayout title={`${guide.title} — Velvet Help`} description={guide.summary} current={`help/${slug}/`}>
   <div class="guide">
     <article>
-      <div class="back"><a href={href('help/')}><span aria-hidden="true">← </span>All guides</a> · {release.tag}</div>
+      <div class="back"><a href={href('help/')}><span aria-hidden="true">← </span>All guides</a></div>
       <h1 id="content" tabindex="-1">{guide.title}</h1>
       <slot />
       <footer>
