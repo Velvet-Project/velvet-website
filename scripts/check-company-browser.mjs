@@ -72,7 +72,7 @@ try {
         assert.equal(await page.getByRole('link', { name: 'contact Velvet Project' }).getAttribute('href'),
           `${base}/contact/`);
       }
-      if (!['help/install/', 'help/backups/', 'help/stash/'].includes(route)) {
+      if (!['help/backups/', 'help/stash/'].includes(route)) {
         assert.doesNotMatch(copy, /\bv\d+\.\d+\.\d+/, `${route}: keep version numbers in technical instructions`);
       }
       for (const nav of [primary, footer]) {
@@ -113,8 +113,8 @@ try {
         assert.equal(await primary.locator('[aria-current="location"]').textContent(), 'Help');
         assert.doesNotMatch(await page.locator('article .back').textContent(), /\bv\d+\./);
         if (route === 'help/install/') {
-          assert.equal(copy.split(release).length - 1, 1);
-          assert.ok(await page.getByText(`VELVET_VERSION=${release}`, { exact: true }).isVisible());
+          assert.match(copy, /compose\.yaml/);
+          assert.doesNotMatch(copy, /download|\.sh\b|VELVET_VERSION/i);
         }
         assert.equal(await page.getByRole('link', { name: 'Read the full guide in Velvet Docs' }).getAttribute('href'),
           base + '/' + route.replace('help/', 'docs/'));
@@ -277,7 +277,7 @@ try {
       return { x: rect.x - pad, y: scrollY + rect.y - pad, width: rect.width + 2 * pad, height: rect.height + 2 * pad };
     });
     await page.screenshot({ path: `.impeccable/review/features-${width}.png`, fullPage: true, clip });
-    await checkDocs(page, home, width, waitForReveal);
+    await checkDocs(page, home, width, waitForReveal, release);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, [], 'Static pages must not request third-party assets');
     await context.close();

@@ -81,12 +81,12 @@ settings and version-specific instructions. Check the release notes, menu labels
 linked source documents at that tag before updating the feature list and guides.
 Change `captureVersion` only when refreshing the screenshots and walkthrough.
 
-For each release, rehearse the download block from `/docs/install/` in an
-empty folder. Check all relative bind mounts in the published Compose file,
-including `smoke.mjs`. Generate disposable settings, set the documented image
-version and test both proxy choices with `sh preflight.sh` and
-`docker compose config --quiet`. Keep secrets and rendered configuration out
-of the site and its logs.
+For each release, compare the inline examples in `/docs/install/` against the
+tagged `deploy/compose/` configuration and the OpenSSL block in `docs/install.md`.
+Run the copied block in a disposable folder. Verify that rerunning it preserves the
+original `.env`. Set a test password, then run `docker compose config --quiet`
+with the copied `compose.yaml` from each proxy tab.
+Keep secrets and rendered configuration out of the site and its logs.
 
 Help pages live under `company/src/pages/help/`. Add each guide to
 `company/src/lib/guides.ts` with its source and group, render it with

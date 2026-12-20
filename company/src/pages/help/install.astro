@@ -1,21 +1,17 @@
 ---
 import GuideLayout from '../../layouts/GuideLayout.astro';
-import { href, release } from '../../lib/links';
 ---
 <GuideLayout slug="install">
-  <p class="lede">One installation gives you both Velvet Server and the web app. Start with a Linux server, Docker Compose and a folder of videos.</p>
-  <h2>Before you start</h2>
-  <p>Use an amd64 or arm64 server. Run <code>docker compose version</code> to check that Compose is installed. Point a domain at a reverse proxy that handles HTTPS and forwards requests to Velvet.</p>
-  <p>Keep your videos and Velvet’s data in separate folders. For example, use <code>/srv/media</code> for videos and <code>/srv/velvet/data</code> for the database, thumbnails and backups. Neither folder should contain the other.</p>
-
-  <h2>Configure the first installation</h2>
+  <p class="lede">One Docker Compose setup runs Velvet Server and Velvet Web. You choose the administrator password. OpenSSL generates the other secrets on your server.</p>
+  <h2>What you’ll need</h2>
+  <p>Use an amd64 or arm64 Linux server with Docker Compose and OpenSSL. Point your domain at an HTTPS reverse proxy on the host or in Docker.</p>
+  <p>Keep your video folder separate from the empty folder Velvet will use for its database, previews and backups. Velvet reads your videos without changing them.</p>
+  <h2>First installation</h2>
   <ol>
-    <li><a href={href('docs/install/#download-the-compose-files')}>Download the Compose files</a> into an empty folder on your server. In that folder, review the files and run <code>sh generate-secrets.sh .</code> including the final dot. Save a protected copy of <code>.env</code> off the server.</li>
-    <li>In <code>.env</code>, set <code>VELVET_VERSION={release.tag}</code>. The example file may specify an older release. Set <code>VELVET_MEDIA_PATH</code> and <code>VELVET_DATA_PATH</code> to the two absolute paths. Check that the configured user can read your videos.</li>
-    <li>Set <code>VELVET_PUBLIC_URL</code> to the HTTPS address people will open, without a path or trailing slash. Follow the <a href={href('docs/install/#connect-your-proxy')}>proxy instructions</a> for your setup.</li>
-    <li>In the same folder, run <code>sh preflight.sh</code>. Fix any settings it flags before running <code>docker compose pull</code> and then <code>docker compose up -d --wait</code>.</li>
+    <li>Copy <code>compose.yaml</code> from the full guide into an empty folder.</li>
+    <li>Run the OpenSSL block in that folder to create a private <code>.env</code> file.</li>
+    <li>Edit <code>.env</code> to set your password, HTTPS address and folder paths.</li>
+    <li>Run <code>docker compose up -d</code>.</li>
   </ol>
-
-  <h2>Open your library</h2>
-  <p>Once the services are healthy, <a href={href('help/getting-started/')}>sign in as the administrator</a>. Review the suggested plugins or choose <strong>Later</strong>. You can now <a href={href('help/library/')}>add and scan a folder</a> or <a href={href('help/stash/')}>import from Stash</a>.</p>
+  <p>Keep a protected copy of <code>.env</code> off the server so you can restore your library later.</p>
 </GuideLayout>

@@ -2,81 +2,91 @@
 title: Install Velvet with Docker Compose
 sidebar:
   label: Install with Docker Compose
-description: Download the Compose files, configure HTTPS and start the published Velvet Server and Web images on Linux.
+description: Set up Velvet Server and Velvet Web with Docker Compose and one administrator password.
 reference: deploy/compose/README.md
 ---
 
 import { Code } from '@astrojs/starlight/components';
+import ComposeExample from '../../../components/docs/ComposeExample.astro';
 import { release, source } from '../../../lib/links';
 
-Docker Compose runs Velvet Server, Velvet Web, PostgreSQL and Valkey together. You’ll download the setup files and pull ready-to-run images. You don’t need Git or a local build.
+Start in an empty folder on your Linux server (amd64 or arm64). You’ll need Docker Compose, OpenSSL and an HTTPS reverse proxy. You’ll create two files here, `compose.yaml` and `.env`.
 
 Already running Velvet? [Back up before updating](../backups/#update-server-and-web-together).
 
-## Before you start
+## Compose file
 
-You’ll need an amd64 or arm64 Linux machine, `curl`, Docker Engine with the Compose plugin, and a domain pointing at an HTTPS reverse proxy. Run `docker compose version` to check the plugin.
+Choose where your reverse proxy runs, then copy the full example into `compose.yaml`. Velvet mounts your video folder read-only.
 
-Prepare two separate folders. In this example, `/srv/media` contains videos and `/srv/velvet/data` holds the database, previews and backups. Neither folder should contain the other.
+<ComposeExample />
 
-## Download the Compose files
+<small>Adapted from the <a href={source('deploy/compose/compose.yaml')}>Velvet Compose configuration</a> · <a href={source('LICENSE')}>AGPL-3.0-only</a></small>
 
-Create an empty folder for your installation, such as `~/velvet`. Run all the commands below inside that folder. Keep it separate from your videos and data.
+## Create your .env file
 
-<Code lang="sh" code={`(
+Run this block once in the folder with `compose.yaml`. OpenSSL generates separate keys on your server and saves them in a private `.env` file. If you already have one, the command leaves it untouched.
+
+<Code lang="sh" title="Run in your terminal" code={`(
   set -e
-  base="https://raw.githubusercontent.com/Velvet-Project/velvet/${release.tag}"
-  for file in compose.yaml compose.loopback.yaml compose.proxy.yaml .env.example preflight.sh smoke.mjs
-  do
-    curl -fsSL "$base/deploy/compose/$file" -o "$file"
-  done
-  curl -fsSL "$base/scripts/generate-secrets.sh" -o generate-secrets.sh
-)`} />
-
-If a download fails, stop and retry before continuing. Keep `smoke.mjs` beside `compose.yaml` because the Web container mounts it. Review the downloaded files, then generate an administrator password and encryption keys.
-
-```sh
-sh generate-secrets.sh .
-```
-
-The final dot tells the script to create `.env` in this folder. Keep a protected copy off the server. You’ll need its keys to recover backups and saved provider credentials. Keep this file out of bug reports.
-
-## Set the paths and address
-
-Edit the existing entries in `.env`. Set the image version shown below because the template selects an older release. Substitute your own paths and domain.
-
-<Code lang="ini" code={`VELVET_VERSION=${release.tag}
+  tmp=$(mktemp .env.XXXXXX)
+  trap 'rm -f "$tmp"' EXIT
+  cat > "$tmp" <<EOF
+VELVET_VERSION=${release.tag}
+VELVET_PUBLIC_URL=https://velvet.example.com
 VELVET_MEDIA_PATH=/srv/media
 VELVET_DATA_PATH=/srv/velvet/data
-VELVET_PUBLIC_URL=https://velvet.example.com
-VELVET_WEB_BEHIND_PROXY=true`} />
+PUID=1000
+PGID=1000
+VELVET_ADMIN_USERNAME=admin
+VELVET_ADMIN_PASSWORD=''
 
-Use an HTTPS address without a path or trailing slash. Set `PUID` and `PGID` to the numeric IDs of a non-root user and group that can read the video folder. Check your current IDs with `id -u` and `id -g`.
+VELVET_POSTGRES_PASSWORD=$(openssl rand -hex 32)
+VELVET_BOOTSTRAP_DEVICE_TOKEN=$(openssl rand -hex 32)
+VELVET_DEVICE_TOKEN_SECRET=$(openssl rand -hex 32)
+VELVET_PROTOCOL_SERVICE_TOKEN=$(openssl rand -hex 32)
+VELVET_WEB_SESSION_SECRET=$(openssl rand -hex 64)
+VELVET_WEB_ENCRYPTION_KEY=$(openssl rand -base64 32)
+VELVET_METADATA_CREDENTIAL_KEY=$(openssl rand -base64 32)
+VELVET_DEVICE_CREDENTIAL_KEY=$(openssl rand -base64 32)
+VELVET_BACKUP_ENCRYPTION_KEY=$(openssl rand -base64 32)
+VELVET_USER_DATA_KEY=$(openssl rand -base64 32)
+EOF
+  if grep -q '^VELVET_[^=]*=$' "$tmp"; then echo "OpenSSL failed" >&2; exit 1; fi
+  ln "$tmp" .env
+)`} />
 
-## Connect your proxy
+## Set your password, URL and folders
 
-Add one active `COMPOSE_FILE` line to `.env`. Remove the leading `#` if you use an example from the template.
+Open `.env` in a text editor. Leave the generated values alone.
 
-- **On the Linux host**, set `COMPOSE_FILE=compose.yaml:compose.loopback.yaml` and forward to `http://127.0.0.1:13000`.
-- **In Docker**, set `COMPOSE_FILE=compose.yaml:compose.proxy.yaml` and `VELVET_PROXY_NETWORK` to your proxy network name. Forward to `velvet-web:3000`. Keep unrelated containers off this network.
+- Enter your administrator password between the single quotes in `VELVET_ADMIN_PASSWORD=''`. Use at least 12 printable characters. The quotes keep `$` and `#` literal.
+- Set `VELVET_PUBLIC_URL` to your HTTPS address, without a path or trailing slash.
+- Set `VELVET_MEDIA_PATH` to your existing video folder. Give `VELVET_DATA_PATH` its own empty folder for the database, previews and backups. Use absolute paths and keep these folders separate from each other and from your Compose folder.
+- Set `PUID` and `PGID` to the numeric IDs of a non-root user and group that can read your videos. Run `id -u` and `id -g` as that user to find them.
 
-Only the proxy should be able to reach Web directly. With `VELVET_WEB_BEHIND_PROXY=true`, Web trusts the connection details sent by its peers. Review the <a href={source('deploy/compose/README.md#client-addresses-behind-a-proxy-or-cdn')}>proxy settings for shared networks</a> if other people or containers can reach that port.
+### Connect your proxy
 
-## Start the services
+- **On the host** — Forward requests to `http://127.0.0.1:13000`.
+- **In Docker** — Add `VELVET_PROXY_NETWORK=velvet-proxy` to `.env`, replacing `velvet-proxy` with the name of your proxy’s existing Docker network. Forward requests to `http://velvet-web:3000`.
 
-Run this block from your Compose folder. If a command fails, the sequence stops. Correct the reported problem and run the block again.
+Velvet Web trusts forwarded headers in this setup. Keep its port private and the proxy network dedicated to Velvet. On a shared host or network, review the <a href={source('deploy/compose/README.md#client-addresses-behind-a-proxy-or-cdn')}>proxy trust settings</a> before starting.
+
+## Start Velvet
+
+Run this command in the folder with `compose.yaml` and `.env`.
 
 ```sh
-sh preflight.sh &&
-docker compose pull &&
-docker compose up -d --wait &&
-docker compose ps
+docker compose up -d
 ```
 
-Check that `velvet-web`, `velvet-server`, `postgres` and `valkey` are healthy. Open your HTTPS address. Sign in with `VELVET_ADMIN_USERNAME` and `VELVET_ADMIN_PASSWORD` from `.env`. You can select **Later** during plugin setup.
+Docker fetches any missing images and starts Velvet in the background. You can check progress with `docker compose ps`.
+
+**Keep a private copy of `.env` off the server.** It contains your password in plain text, plus the keys needed to restore encrypted backups and read stored credentials. Never include it in a support request.
+
+Once `velvet-web`, `velvet-server`, `postgres` and `valkey` are healthy, open your HTTPS address. Sign in as `admin` with the password you chose. You can choose **Later** during plugin setup.
 
 [Add one folder](../library/) and play a short video before adding the rest of your collection.
 
-## Additional viewers
+### Additional viewers
 
 The local administrator can sign in without an identity provider. For other viewers, configure OpenID Connect (OIDC). Register your public URL followed by `/auth/callback` as the redirect URI. Use the <a href={source('apps/web/docs/oidc-providers.md')}>provider instructions</a> to configure roles and the client. Keep the administrator credentials private.

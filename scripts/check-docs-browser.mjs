@@ -8,7 +8,7 @@ const docs = (await readdir('dist/docs', { recursive: true }))
 const index = JSON.parse(await readFile('dist/pagefind/pagefind-entry.json', 'utf8'));
 assert.equal(index.languages.en.page_count, docs.length, 'Index only the manual');
 
-export async function checkDocs(page, home, width, waitForReveal) {
+export async function checkDocs(page, home, width, waitForReveal, release) {
   const base = new URL(home).pathname;
   const mobile = await page.evaluate(() => matchMedia('(width < 50em)').matches);
   await page.goto(home + 'help/');
@@ -47,12 +47,54 @@ export async function checkDocs(page, home, width, waitForReveal) {
   await page.waitForURL(home + 'docs/install/');
   await waitForReveal();
   const instructions = await page.locator('main').innerText();
-  assert.doesNotMatch(instructions, /\bgit (clone|pull|switch)\b/i);
-  assert.match(instructions, /sh generate-secrets\.sh \./);
-  assert.match(instructions, /docker compose up -d --wait/);
-  assert.ok(instructions.includes('smoke.mjs'));
+  assert.doesNotMatch(instructions, /git clone|curl |download|\.sh\b|smoke\.mjs|raw\.githubusercontent\.com/i);
+  assert.equal(await page.locator('main a[download]').count(), 0);
+  assert.doesNotMatch(instructions, /python|start\.py/i);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `.impeccable/review/docs-install-${width}.png` });
+
+  // Exercise the copy buttons without touching the system clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async text => { window.copiedCode = text; } },
+    });
+  });
+  const copiedCode = async button => {
+    await button.click();
+    return page.evaluate(() => window.copiedCode);
+  };
+  assert.equal(await copiedCode(page.locator('main button[data-code^="docker compose"]')), 'docker compose up -d');
+  const settings = await copiedCode(page.locator('main button[data-code*="openssl rand"]'));
+  assert.ok(settings.split('\n').includes('VELVET_VERSION=' + release));
+  assert.match(settings, /^VELVET_ADMIN_USERNAME=admin$/m);
+  assert.match(settings, /^VELVET_ADMIN_PASSWORD=''$/m);
+  const generated = [...settings.matchAll(/^VELVET_(\w+)=\$\(openssl rand -(hex|base64) (32|64)\)$/gm)];
+  assert.equal(new Set(generated.map(([, name]) => name)).size, 10);
+  for (const [, name, format, bytes] of generated) {
+    assert.equal(format, name.endsWith('_KEY') ? 'base64' : 'hex');
+    assert.equal(bytes, name === 'WEB_SESSION_SECRET' ? '64' : '32');
+  }
+  for (const name of ['On the host', 'In Docker']) {
+    const tab = page.getByRole('tab', { name, selected: true });
+    assert.ok(await tab.isVisible());
+    const panel = page.getByRole('tabpanel', { name });
+    const region = panel.getByRole('region');
+    await region.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    const yaml = await copiedCode(panel.getByRole('button', { name: 'Copy to clipboard' }));
+    assert.doesNotMatch(yaml, /smoke\.mjs|\.sh\b|\.\/compose/);
+    for (const key of ['ADMIN_PASSWORD', 'POSTGRES_PASSWORD', 'BOOTSTRAP_DEVICE_TOKEN', 'DEVICE_TOKEN_SECRET',
+      'WEB_SESSION_SECRET', 'METADATA_CREDENTIAL_KEY', 'WEB_ENCRYPTION_KEY']) assert.ok(yaml.includes('VELVET_' + key + ':?}'), key);
+    for (const key of ['DEVICE_CREDENTIAL_KEY', 'PROTOCOL_SERVICE_TOKEN', 'BACKUP_ENCRYPTION_KEY', 'USER_DATA_KEY'])
+      assert.ok(yaml.includes('VELVET_' + key + ':-}'), key);
+    for (const [, key] of generated) assert.ok(yaml.includes('VELVET_' + key + ':'), key);
+    if (name === 'On the host') {
+      assert.match(yaml, /127\.0\.0\.1:13000:3000/);
+      await tab.press('ArrowRight');
+    } else {
+      assert.doesNotMatch(yaml, /ports:/);
+      assert.match(yaml, /VELVET_PROXY_NETWORK/);
+    }
+  }
 
   for (const route of docs) {
     await page.goto(home + route);

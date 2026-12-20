@@ -42,3 +42,23 @@ h1, h2, h3 { letter-spacing: -.03em; text-wrap: balance; }
 .sl-markdown-content a { text-underline-offset: .2em; }
 .sl-markdown-content strong { color: var(--sl-color-white); }
 .sl-markdown-content :is(th, td) { vertical-align: top; overflow-wrap: anywhere; }
+
+/* Keep the copy control in the file header, clear of wrapped lines. */
+.expressive-code .frame.has-title:not(.is-terminal) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.expressive-code .frame.has-title:not(.is-terminal) :is(.header, .copy) {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+}
+.expressive-code .frame.has-title:not(.is-terminal) .copy {
+  justify-self: end;
+  align-self: center;
+  margin-inline-end: .375rem;
+  z-index: 2;
+}
+.expressive-code .frame.has-title .copy button {
+  opacity: 1;
+}

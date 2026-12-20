@@ -29,13 +29,12 @@ Use a separate, empty installation. Run `backup plan` and check the target befor
 ## Update Server and Web together
 
 1. Record both current versions and review the [release notes](../releases/). Follow any version-specific steps before making changes.
-2. Verify the backup and retain the previous images, Compose files, configuration and keys. Check for local image overrides in `release.env`.
-3. [Download the new Compose files](../install/#download-the-compose-files) into a separate empty folder. Check that the tag in the download command matches your target release. Review the changes and copy the downloaded files into your existing Compose folder. Preserve your own `.env` and any local customizations.
-4. Set `VELVET_VERSION` in your existing `.env` to the target tag. Run this block from your original Compose folder. The helper fills missing secrets and preserves existing keys. The update stops if preflight fails.
+2. Verify the backup and keep the previous images, configuration and keys. Check for local image overrides.
+3. Compare your setup with the [Compose example](../install/#compose-file) for your proxy. Preserve your paths, custom settings and existing secrets. If your installation uses separate override files, keep those in place.
+4. Set `VELVET_VERSION` in your existing `.env` to the target tag. Check the release notes for any new settings. If a key is missing, restore it from your protected copy before continuing. Run these commands in your original Compose folder.
 
 ```sh
-sh generate-secrets.sh . &&
-sh preflight.sh &&
+docker compose config --quiet &&
 docker compose pull &&
 docker compose up -d --wait &&
 docker compose ps

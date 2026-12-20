@@ -1,0 +1,52 @@
+---
+import { Code, Tabs, TabItem } from '@astrojs/starlight/components';
+import services from '../../assets/compose-services.yaml?raw';
+
+const networks = `
+networks:
+  velvet-private:
+    internal: true
+  velvet-edge:
+    driver: bridge
+  velvet-egress:
+    driver: bridge`;
+
+const host = `${services.trimEnd()}
+    networks: [velvet-private, velvet-edge]
+    ports: ["127.0.0.1:13000:3000"]
+${networks}`;
+
+const docker = `${services.trimEnd()}
+    networks: [velvet-private, velvet-edge, velvet-proxy]
+${networks}
+  velvet-proxy:
+    external: true
+    name: \${VELVET_PROXY_NETWORK:?}`;
+---
+<div data-pagefind-ignore>
+  <Tabs>
+    <TabItem label="On the host">
+      <div class="compose" tabindex="0" role="region" aria-label="Compose file for a proxy on the host">
+        <Code lang="yaml" title="compose.yaml" code={host} />
+      </div>
+    </TabItem>
+    <TabItem label="In Docker">
+      <div class="compose" tabindex="0" role="region" aria-label="Compose file for a proxy in Docker">
+        <Code lang="yaml" title="compose.yaml" code={docker} />
+      </div>
+    </TabItem>
+  </Tabs>
+</div>
+
+<style>
+  .compose {
+    max-block-size: min(52svh, 30rem);
+    overflow: auto;
+    border-radius: .5rem;
+  }
+
+  .compose :global(.expressive-code .frame.has-title:not(.is-terminal) :is(.header, .copy)) {
+    position: sticky;
+    inset-block-start: 0;
+  }
+</style>
