@@ -1,0 +1,10 @@
+---
+import { href } from '../../lib/links';
+---
+<a class="docs-title" href={href('docs/')}>
+  <img src={href('velvet-symbol.svg')} width="32" height="32" alt="" />
+  Velvet Docs
+</a>
+<style>
+  .docs-title { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--sl-color-white); font-size: 1.18rem; letter-spacing: -.025em; white-space: nowrap; text-decoration: none; }
+</style>

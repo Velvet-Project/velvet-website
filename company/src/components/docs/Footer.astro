@@ -1,0 +1,21 @@
+---
+import Footer from '@astrojs/starlight/components/Footer.astro';
+import { href, source } from '../../lib/links';
+
+const reference = Astro.locals.starlightRoute.entry.data.reference;
+---
+<div class="credits" data-pagefind-ignore>
+  {reference && <p>Adapted from <a href={source(reference)}>Velvet documentation</a> by Velvet Project contributors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>}
+  <nav aria-label="Velvet Project">
+    <a href={href()}>Velvet Project</a>
+    <a href={href('help/')}>Quick help</a>
+    <a href={href('contact/')}>Contact</a>
+    <a href={href('privacy/')}>Website privacy</a>
+  </nav>
+</div>
+<Footer />
+<style>
+  .credits { margin-block-start: 2.5rem; border-top: 1px solid var(--sl-color-hairline-light); padding-block-start: 1.2rem; font-size: var(--sl-text-sm); }
+  nav { display: flex; gap: .5rem 1.25rem; flex-wrap: wrap; margin-block-start: .75rem; }
+  a { color: var(--sl-color-text-accent); text-underline-offset: .22em; }
+</style>

@@ -13,7 +13,7 @@ function active(path: string) {
   if (current === (path || 'home')) return 'page';
   if (inHelp && path === 'help/') return 'location';
 }
-const footerNavigation = [['Home', ''], ...navigation, ['Privacy', 'privacy/'], ['Terms', 'terms/'], ['Media credits', 'credits/']];
+const footerNavigation = [['Home', ''], ...navigation, ['Documentation', 'docs/'], ['Privacy', 'privacy/'], ['Terms', 'terms/'], ['Media credits', 'credits/']];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 canonical.protocol = 'https:';
 const shareImage = new URL(href('media/velvet-project.png'), canonical).href;
@@ -24,7 +24,7 @@ const shareAlt = 'Velvet Project — Your video library, on your server.';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Opt in before the shared stylesheet loads on a new document. -->
+    <meta name="referrer" content="no-referrer" />
     <style is:inline>
       @media (prefers-reduced-motion: no-preference) {
         @view-transition { navigation: auto; }

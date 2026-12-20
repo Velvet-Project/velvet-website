@@ -1,0 +1,82 @@
+---
+title: Install Velvet with Docker Compose
+sidebar:
+  label: Install with Docker Compose
+description: Download the Compose files, configure HTTPS and start the published Velvet Server and Web images on Linux.
+reference: deploy/compose/README.md
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { release, source } from '../../../lib/links';
+
+Docker Compose runs Velvet Server, Velvet Web, PostgreSQL and Valkey together. You’ll download the setup files and pull ready-to-run images. You don’t need Git or a local build.
+
+Already running Velvet? [Back up before updating](../backups/#update-server-and-web-together).
+
+## Before you start
+
+You’ll need an amd64 or arm64 Linux machine, `curl`, Docker Engine with the Compose plugin, and a domain pointing at an HTTPS reverse proxy. Run `docker compose version` to check the plugin.
+
+Prepare two separate folders. In this example, `/srv/media` contains videos and `/srv/velvet/data` holds the database, previews and backups. Neither folder should contain the other.
+
+## Download the Compose files
+
+Create an empty folder for your installation, such as `~/velvet`. Run all the commands below inside that folder. Keep it separate from your videos and data.
+
+<Code lang="sh" code={`(
+  set -e
+  base="https://raw.githubusercontent.com/Velvet-Project/velvet/${release.tag}"
+  for file in compose.yaml compose.loopback.yaml compose.proxy.yaml .env.example preflight.sh smoke.mjs
+  do
+    curl -fsSL "$base/deploy/compose/$file" -o "$file"
+  done
+  curl -fsSL "$base/scripts/generate-secrets.sh" -o generate-secrets.sh
+)`} />
+
+If a download fails, stop and retry before continuing. Keep `smoke.mjs` beside `compose.yaml` because the Web container mounts it. Review the downloaded files, then generate an administrator password and encryption keys.
+
+```sh
+sh generate-secrets.sh .
+```
+
+The final dot tells the script to create `.env` in this folder. Keep a protected copy off the server. You’ll need its keys to recover backups and saved provider credentials. Keep this file out of bug reports.
+
+## Set the paths and address
+
+Edit the existing entries in `.env`. Set the image version shown below because the template selects an older release. Substitute your own paths and domain.
+
+<Code lang="ini" code={`VELVET_VERSION=${release.tag}
+VELVET_MEDIA_PATH=/srv/media
+VELVET_DATA_PATH=/srv/velvet/data
+VELVET_PUBLIC_URL=https://velvet.example.com
+VELVET_WEB_BEHIND_PROXY=true`} />
+
+Use an HTTPS address without a path or trailing slash. Set `PUID` and `PGID` to the numeric IDs of a non-root user and group that can read the video folder. Check your current IDs with `id -u` and `id -g`.
+
+## Connect your proxy
+
+Add one active `COMPOSE_FILE` line to `.env`. Remove the leading `#` if you use an example from the template.
+
+- **On the Linux host**, set `COMPOSE_FILE=compose.yaml:compose.loopback.yaml` and forward to `http://127.0.0.1:13000`.
+- **In Docker**, set `COMPOSE_FILE=compose.yaml:compose.proxy.yaml` and `VELVET_PROXY_NETWORK` to your proxy network name. Forward to `velvet-web:3000`. Keep unrelated containers off this network.
+
+Only the proxy should be able to reach Web directly. With `VELVET_WEB_BEHIND_PROXY=true`, Web trusts the connection details sent by its peers. Review the <a href={source('deploy/compose/README.md#client-addresses-behind-a-proxy-or-cdn')}>proxy settings for shared networks</a> if other people or containers can reach that port.
+
+## Start the services
+
+Run this block from your Compose folder. If a command fails, the sequence stops. Correct the reported problem and run the block again.
+
+```sh
+sh preflight.sh &&
+docker compose pull &&
+docker compose up -d --wait &&
+docker compose ps
+```
+
+Check that `velvet-web`, `velvet-server`, `postgres` and `valkey` are healthy. Open your HTTPS address. Sign in with `VELVET_ADMIN_USERNAME` and `VELVET_ADMIN_PASSWORD` from `.env`. You can select **Later** during plugin setup.
+
+[Add one folder](../library/) and play a short video before adding the rest of your collection.
+
+## Additional viewers
+
+The local administrator can sign in without an identity provider. For other viewers, configure OpenID Connect (OIDC). Register your public URL followed by `/auth/callback` as the redirect URI. Use the <a href={source('apps/web/docs/oidc-providers.md')}>provider instructions</a> to configure roles and the client. Keep the administrator credentials private.

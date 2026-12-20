@@ -1,6 +1,6 @@
 ---
 import GuideLayout from '../../layouts/GuideLayout.astro';
-import { href, installGuide, release } from '../../lib/links';
+import { href, release } from '../../lib/links';
 ---
 <GuideLayout slug="install">
   <p class="lede">One installation gives you both Velvet Server and the web app. Start with a Linux server, Docker Compose and a folder of videos.</p>
@@ -10,10 +10,10 @@ import { href, installGuide, release } from '../../lib/links';
 
   <h2>Configure the first installation</h2>
   <ol>
-    <li>Follow the <a href={installGuide}>installation guide</a> to get the files and run <code>scripts/generate-secrets.sh</code> on the server. Save a protected copy of <code>deploy/compose/.env</code> off the server.</li>
+    <li><a href={href('docs/install/#download-the-compose-files')}>Download the Compose files</a> into an empty folder on your server. In that folder, review the files and run <code>sh generate-secrets.sh .</code> including the final dot. Save a protected copy of <code>.env</code> off the server.</li>
     <li>In <code>.env</code>, set <code>VELVET_VERSION={release.tag}</code>. The example file may specify an older release. Set <code>VELVET_MEDIA_PATH</code> and <code>VELVET_DATA_PATH</code> to the two absolute paths. Check that the configured user can read your videos.</li>
-    <li>Set <code>VELVET_PUBLIC_URL</code> to the HTTPS address people will open, without a path or trailing slash. Follow the <a href={installGuide + '#5-connect-your-reverse-proxy'}>proxy instructions</a> for your setup.</li>
-    <li>From <code>deploy/compose</code>, run <code>./preflight.sh</code>. Fix any settings it flags before running <code>docker compose pull</code> and then <code>docker compose up -d --wait</code>.</li>
+    <li>Set <code>VELVET_PUBLIC_URL</code> to the HTTPS address people will open, without a path or trailing slash. Follow the <a href={href('docs/install/#connect-your-proxy')}>proxy instructions</a> for your setup.</li>
+    <li>In the same folder, run <code>sh preflight.sh</code>. Fix any settings it flags before running <code>docker compose pull</code> and then <code>docker compose up -d --wait</code>.</li>
   </ol>
 
   <h2>Open your library</h2>

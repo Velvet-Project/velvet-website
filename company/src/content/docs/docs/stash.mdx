@@ -1,0 +1,33 @@
+---
+title: Import a Stash catalog
+sidebar:
+  label: Import a catalog
+description: Connect to Stash or use an export, match your media paths and check a preview before importing.
+reference: apps/server/docs/stash-import.md
+---
+
+import { source, href } from '../../../lib/links';
+
+Start with a new Velvet installation that can read the same files. The import leaves your Stash installation and media files in place. You can stop after previewing the changes.
+
+## Choose a source
+
+Open **Administration → Advanced → Migrate from Stash**. Choose one of these routes.
+
+- **Connect to Stash** for a running Stash v0.31.1 server. Enter the address Velvet Server can reach. Velvet adds `/graphql`. Use the API key from your own Stash settings, then choose **Test connection**.
+- **Upload export ZIP** for a JSON export. Keep the standard export folders and include `velvet-manifest.json` with the numeric local IDs. Follow the <a href={source('apps/server/docs/stash-import.md#use-an-export-zip')}>manifest example</a> while you can still check the source catalog.
+
+Keep the key and the export private. The key for a metadata service such as StashDB won’t authenticate your own server.
+
+## Match folders
+
+[Add the locations](../library/) in Velvet. Under **Media folders**, map each source folder to the matching Velvet location. For example, if Stash sees `/videos/trips` and Velvet sees `/media/trips`, select the Velvet location at `/media` and use `trips` as the relative prefix.
+
+## Preview and verify
+
+1. Generate a preview and check missing files, ambiguous matches and unsupported items.
+2. Correct the mappings, then generate a fresh preview after any change.
+3. Apply only the preview you’ve checked. Compare a few titles, tags and studio names in both catalogs.
+4. Play a sample from each location before [backing up Velvet](../backups/). Keep the original installation available while you verify the result.
+
+For import issues, <a href={href('contact/')}>contact Velvet Project</a> using sample paths. Thanks to the [Stash contributors](https://github.com/stashapp/stash) for their work.

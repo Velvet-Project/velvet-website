@@ -1,0 +1,28 @@
+---
+title: Report a problem
+description: Decide who should receive a report and review the details before sharing them.
+reference: apps/server/docs/problem-reports.md
+---
+
+import { href } from '../../../lib/links';
+
+For a problem with one installation, start with the administrator of that server. For a reproducible bug in Velvet, use the project’s public issue forms with sample data.
+
+## Send a report to your administrator
+
+1. In Velvet Web, open **Settings → Help → Report a problem**. If the option is missing, contact the administrator directly.
+2. Describe what you expected and what happened. For example, “I paused a clip, switched tabs and returned. The clip restarted from the beginning.”
+3. Use **View** on each item to inspect its contents. Switch off anything you don’t want to send. Review your description for private details.
+4. Select **Send** when you’re ready. Give the reference code privately to your administrator.
+
+Reports stay on the server you’re signed in to. Its administrators can read them. Velvet Project receives no copy. To remove a sent report early, go to **Settings → Help → Sent reports** and choose **Delete**.
+
+## Report a product bug
+
+Open the <a href={href('contact/')}>project support options</a>. For a public issue, use the version from **Settings → About**, browser information and repeatable steps with a sample title.
+
+Leave out real titles, screenshots, viewing history, log files, report codes, file paths, server addresses and credentials. Never attach a diagnostic bundle or library export to a public issue.
+
+## Report a vulnerability
+
+Use [private security reporting](https://github.com/Velvet-Project/velvet/security/advisories/new) for a suspected vulnerability. Avoid sharing its details in a public issue.

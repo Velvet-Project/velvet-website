@@ -1,0 +1,28 @@
+---
+import { href } from '../../lib/links';
+import ProductIcon from '../ProductIcon.astro';
+
+const paths = [
+  { icon: 'web', title: 'Connect to a server', text: 'Open Velvet Web, sign in and find your first video.', slug: 'getting-started' },
+  { icon: 'server', title: 'Install Velvet Server', text: 'Set up Docker Compose, connect a proxy and scan a folder.', slug: 'install' },
+] as const;
+---
+<nav class="start" aria-label="Get started">
+  {paths.map(({ icon, title, text, slug }) => (
+    <a href={href(`docs/${slug}/`)}>
+      <ProductIcon name={icon} />
+      <span><strong>{title}</strong>{text}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  ))}
+</nav>
+<style>
+  .start { --accent: var(--sl-color-text-accent); border-block-start: 1px solid var(--accent); margin-block: 1.75rem 2.5rem; }
+  .start a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.1rem; padding-block: 1.25rem; border-block-end: 1px solid var(--sl-color-hairline-light); margin: 0; font-size: var(--sl-text-sm); line-height: 1.55; color: var(--sl-color-text); text-decoration: none; }
+  .start strong { display: block; font-size: var(--sl-text-lg); margin-bottom: .2rem; }
+  .start a:is(:hover, :focus-visible) strong { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+  .start span[aria-hidden] { color: var(--accent); font-size: 1.4rem; }
+  @media (max-width: 24rem) {
+    .start a { gap: .75rem; }
+  }
+</style>

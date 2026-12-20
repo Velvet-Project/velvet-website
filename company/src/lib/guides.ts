@@ -23,8 +23,8 @@ export const guides = {
   },
   install: {
     title: 'Set up Velvet Server',
-    summary: 'Prepare a Linux server and start your first installation.',
-    reference: installGuide,
+    summary: 'Run Server and Web on Linux with Docker Compose.',
+    reference: source('deploy/compose/README.md'),
   },
   library: {
     title: 'Add and scan folders',

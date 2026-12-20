@@ -13,6 +13,7 @@ const guide = guides[slug];
       <div class="back"><a href={href('help/')}><span aria-hidden="true">← </span>All guides</a></div>
       <h1 id="content" tabindex="-1">{guide.title}</h1>
       <slot />
+      <p><a href={href(`docs/${slug}/`)}>Read the full guide in Velvet Docs<span aria-hidden="true"> →</span></a></p>
       <footer>
         <p>Adapted from <a href={guide.reference}>Velvet documentation</a>, copyright Velvet Project contributors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
       </footer>

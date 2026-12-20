@@ -1,7 +1,7 @@
 # Velvet Project company website
 
-The informational company website for Velvet Project LLC, hosted on GitHub Pages.
-The custom domain is `velvetproject.app`.
+The company website and public manual for Velvet Project LLC share one Astro
+build and GitHub Pages deployment at `velvetproject.app`.
 
 ## Development
 
@@ -22,19 +22,52 @@ npx playwright install chromium
 npm run check:browser
 ```
 
-Source lives in `company/src`; public static files live in `company/public`.
+Source lives in `company/src`. Public static files live in `company/public`.
 Manrope is self-hosted through Fontsource. Its SIL Open Font License is included
 in `company/public/font-license.txt`.
+
+## Documentation
+
+The [manual](https://velvetproject.app/docs/) publishes alongside the website
+when the Pages workflow deploys `main`. It uses the existing domain and needs
+no separate DNS record. The company pages and quick guides at `/help/` remain
+script-free.
+
+To preview the manual with Pagefind search, run the following after `npm ci`.
+
+```sh
+npm run build && npm run preview
+```
+
+Open [the local manual](http://127.0.0.1:4321/docs/). If Astro selects a
+different port, append `/docs/` to the address it prints. Press Ctrl+C to end
+a foreground preview or run `npx astro preview stop` for a background preview.
+Use `npm run dev` while editing. Search needs the index from a build.
+
+1. Add a Markdown or MDX file to `company/src/content/docs/docs/`. The first
+   `docs` names the Starlight collection. The second gives the pages their
+   `/docs/` URL prefix. Include a title and description in the frontmatter.
+2. Register `docs/<slug>` in the sidebar in `astro.config.mjs`. Link to sibling
+   pages with relative paths such as `../privacy/`. For links outside the manual,
+   use the `href()` helper in `company/src/lib/links.ts` from MDX.
+3. Keep API contracts and technical references in the
+   [Velvet repository](https://github.com/Velvet-Project/velvet).
+   When adapting material, set `reference` in frontmatter to the source path
+   (for example, `docs/install.md`). The footer links to the pinned release and
+   credits the contributors. Use `source()` and `release` for other versioned links.
+4. Check the matching quick guide when changing instructions. Each quick guide
+   links to the manual page with the same slug. The browser checks discover all
+   built manual pages and exercise search, navigation and accessibility.
 
 ## Publication
 
 Pushes to `main` build, verify and deploy through GitHub Actions. Pull requests run
-checks without deploying. Jobs execute in a Debian container; actions are pinned
+checks without deploying. Jobs execute in a Debian container. Actions are pinned
 to commit SHAs. Enable GitHub Actions as the Pages publishing source.
 
 The workflow uses the origin and base path returned by GitHub Pages. To verify a
 project path locally, build with `SITE_URL=https://velvet-project.github.io` and
-`BASE_PATH=/velvet-website`; pass the same `BASE_PATH` to both check scripts.
+`BASE_PATH=/velvet-website`. Pass the same `BASE_PATH` to both check scripts.
 
 Configure the custom domain in Pages before changing its DNS. Follow GitHub's
 [custom-domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
@@ -47,6 +80,13 @@ and update `company/src/lib/links.ts`. Keep version numbers in pinned URLs, inst
 settings and version-specific instructions. Check the release notes, menu labels and
 linked source documents at that tag before updating the feature list and guides.
 Change `captureVersion` only when refreshing the screenshots and walkthrough.
+
+For each release, rehearse the download block from `/docs/install/` in an
+empty folder. Check all relative bind mounts in the published Compose file,
+including `smoke.mjs`. Generate disposable settings, set the documented image
+version and test both proxy choices with `sh preflight.sh` and
+`docker compose config --quiet`. Keep secrets and rendered configuration out
+of the site and its logs.
 
 Help pages live under `company/src/pages/help/`. Add each guide to
 `company/src/lib/guides.ts` with its source and group, render it with

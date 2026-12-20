@@ -4,13 +4,14 @@ import { resolve, join, extname } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { checkDocs } from './check-docs-browser.mjs';
 
 const root = resolve('dist');
 const project = 'https://github.com/Velvet-Project/velvet';
 const guides = ['getting-started', 'playback', 'sync', 'report-a-problem', 'install', 'library', 'stash', 'backups'];
 const helpRoutes = guides.map(slug => `help/${slug}/`);
 const base = `/${(process.env.BASE_PATH || '').replace(/^\/+|\/+$/g, '')}`.replace(/\/$/, '');
-const types = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+const types = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.json': 'application/json', '.wasm': 'application/wasm' };
 const server = createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -32,8 +33,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     await page.addInitScript(() => {
-      // A document can reach load before its first paint. Wait for the reveal and
-      // finish the transition before testing it or navigating with the keyboard.
+      // The load event can fire before the navigation transition starts.
       window.addEventListener('pagereveal', async event => {
         await event.viewTransition?.finished;
         window.hadTransition = Boolean(event.viewTransition);
@@ -43,6 +43,7 @@ try {
       await page.waitForFunction(() => typeof window.hadTransition === 'boolean');
       return page.evaluate(() => window.hadTransition);
     };
+    await page.emulateMedia({ colorScheme: [1440, 390].includes(width) ? 'dark' : 'light' });
     const errors = [];
     const external = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -58,10 +59,19 @@ try {
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.locator('main').count(), 1);
       assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.equal(await page.locator('meta[name="referrer"]').getAttribute('content'), 'no-referrer');
       assert.equal(await page.locator('a[href^="mailto:"]').count(), 0, 'Only verified email contacts may be advertised');
       assert.equal(await page.locator('script').count(), 0, 'Company pages need no client scripts');
-      // Check both catalog captions, including the one hidden by the selector.
       const copy = await page.locator('main').textContent();
+      if (['', 'help/', 'privacy/'].includes(route)) {
+        assert.ok(await page.locator(`main a[href="${base}/#privacy"]`).isVisible());
+      }
+      if (route === 'help/stash/') {
+        assert.equal(await page.getByRole('link', { name: 'Stash contributors' }).getAttribute('href'),
+          'https://github.com/stashapp/stash');
+        assert.equal(await page.getByRole('link', { name: 'contact Velvet Project' }).getAttribute('href'),
+          `${base}/contact/`);
+      }
       if (!['help/install/', 'help/backups/', 'help/stash/'].includes(route)) {
         assert.doesNotMatch(copy, /\bv\d+\.\d+\.\d+/, `${route}: keep version numbers in technical instructions`);
       }
@@ -79,9 +89,10 @@ try {
       assert.deepEqual(audit.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) })), [], `${width} ${route}: accessibility`);
       if (route === 'native-apps/') {
         assert.ok(await page.getByText('Coming soon', { exact: true }).isVisible());
+        assert.match(await page.locator('main .lede').textContent(), /access to a Velvet Server/);
         assert.ok(await page.getByRole('heading', { name: 'Use Velvet Web today' }).isVisible());
         assert.equal(await page.getByRole('link', { name: 'Installation guide' }).getAttribute('href'),
-          `${project}/blob/${release}/docs/install.md`);
+          `${base}/docs/install/`);
         assert.equal(await page.locator('a[download], a[href*="apps.apple.com"], a[href*="play.google.com"]').count(), 0);
         await page.locator('figure img').evaluate(img => img.decode());
         await page.screenshot({ path: `.impeccable/review/native-apps-${width}.png`, fullPage: true });
@@ -105,6 +116,8 @@ try {
           assert.equal(copy.split(release).length - 1, 1);
           assert.ok(await page.getByText(`VELVET_VERSION=${release}`, { exact: true }).isVisible());
         }
+        assert.equal(await page.getByRole('link', { name: 'Read the full guide in Velvet Docs' }).getAttribute('href'),
+          base + '/' + route.replace('help/', 'docs/'));
         const current = page.getByRole('navigation', { name: 'Help guides' }).locator('[aria-current="page"]');
         assert.equal(await current.getAttribute('href'), `${base}/${route}`);
         assert.equal(await current.textContent(), await page.locator('article h1').textContent());
@@ -119,7 +132,7 @@ try {
         assert.equal(url, `${project}/releases/tag/${release}`);
         assert.equal((copy.match(/Public beta/gi) || []).length, release.includes('-beta.') ? 1 : 0);
         assert.equal(await page.getByRole('link', { name: 'Install Velvet' }).getAttribute('href'),
-          `${project}/blob/${release}/docs/install.md`);
+          `${base}/docs/install/`);
         assert.equal(await page.getByRole('link', { name: 'Get help' }).getAttribute('href'), `${base}/help/`);
         const scenes = page.getByRole('radio', { name: 'Scenes' });
         const films = page.getByRole('radio', { name: 'Films' });
@@ -170,6 +183,29 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Skip to content');
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'content');
+    await page.getByRole('link', { name: 'How privacy works' }).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`${home}#privacy`);
+    await page.locator('#privacy:focus').waitFor();
+    const privacy = page.getByRole('region', { name: 'Privacy in Velvet' });
+    const questions = privacy.locator('summary');
+    assert.ok(await privacy.getByText('Discreet mode', { exact: true }).isVisible());
+    await page.keyboard.press('Tab');
+    assert.ok(await questions.first().evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Enter');
+    assert.equal(await privacy.getByText('Discreet mode', { exact: true }).isVisible(), false);
+    for (const summary of await questions.all()) {
+      await summary.focus();
+      await page.keyboard.press('Space');
+      assert.ok(await summary.evaluate(el => el.parentElement.open));
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+    for (const path of ['sync', 'getting-started', 'report-a-problem']) {
+      assert.ok(await privacy.locator(`a[href="${base}/help/${path}/"]`).isVisible());
+    }
+    const expanded = await new AxeBuilder({ page }).include('.library-privacy')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    assert.deepEqual(expanded.violations.map(item => item.id), [], `${width}: privacy controls`);
     await primary.getByRole('link', { name: 'Contact', exact: true }).click();
     assert.match(page.url(), /\/contact\/$/);
     assert.equal(await primary.getByRole('link', { name: 'Contact', exact: true }).getAttribute('aria-current'), 'page');
@@ -228,6 +264,10 @@ try {
     await waitForReveal();
     await page.locator('#features:focus').waitFor();
     const features = page.getByRole('region', { name: 'Features' });
+    assert.equal(await features.getByRole('link', { name: 'Watch Verticals' }).getAttribute('href'),
+      `${base}/docs/verticals/`);
+    assert.equal(await features.getByRole('link', { name: 'Protect your catalog' }).getAttribute('href'),
+      `${base}/help/backups/`);
     for (const name of ['Velvet Server', 'Velvet Web']) {
       assert.ok(await features.getByRole('heading', { name }).isVisible());
     }
@@ -237,11 +277,12 @@ try {
       return { x: rect.x - pad, y: scrollY + rect.y - pad, width: rect.width + 2 * pad, height: rect.height + 2 * pad };
     });
     await page.screenshot({ path: `.impeccable/review/features-${width}.png`, fullPage: true, clip });
+    await checkDocs(page, home, width, waitForReveal);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, [], 'Static pages must not request third-party assets');
     await context.close();
   }
-  console.log(`Company pages: desktop/mobile delivery, accessibility, keyboard navigation and local-only assets passed under ${base || '/'}.`);
+  console.log(`Company pages and docs: desktop/mobile delivery, search, accessibility, keyboard navigation and local-only assets passed under ${base || '/'}.`);
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));

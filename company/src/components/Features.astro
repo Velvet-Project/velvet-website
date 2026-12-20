@@ -8,16 +8,16 @@ import { href } from '../lib/links';
     <div>
       <h3><ProductIcon name="server" />Velvet Server</h3>
       <ul>
-        <li><strong>Scan your folders.</strong> The standard installation reads your videos in place without changing the files.</li>
-        <li><strong><a href={href('help/stash/')}>Import from Stash</a>.</strong> Review the import before bringing your titles, tags and studios into Velvet.</li>
+        <li><strong><a href={href('docs/install/')}>Set up with Docker Compose</a>.</strong> Run Server and Web together. Velvet reads your video folders without changing the files.</li>
+        <li><strong><a href={href('help/backups/')}>Protect your catalog</a>.</strong> Create an encrypted backup before updating. Back up your video files separately.</li>
         <li><strong>Adapt playback to your device.</strong> The server can convert video when your browser can’t play the original.</li>
       </ul>
     </div>
     <div>
       <h3><ProductIcon name="web" />Velvet Web</h3>
       <ul>
-        <li><strong>Find a video.</strong> Filter Scenes and Films by tag or studio. Choose Verticals on Home to browse portrait clips.</li>
-        <li><strong>Plan what to watch.</strong> Mark favorites for quick access or arrange videos in a playlist.</li>
+        <li><strong>Find a video.</strong> Filter Scenes and Films by tag or studio. Save favorites or build a playlist.</li>
+        <li><strong><a href={href('docs/verticals/')}>Watch Verticals</a>.</strong> Swipe through your portrait videos one at a time or play them in playlist order.</li>
         <li><strong><a href={href('help/sync/')}>Keep your place</a>.</strong> With server storage enabled, you can save searches and resume videos on another device.</li>
       </ul>
     </div>

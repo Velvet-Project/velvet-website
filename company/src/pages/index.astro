@@ -1,8 +1,9 @@
 ---
 import { getImage } from 'astro:assets';
 import CompanyLayout from '../layouts/CompanyLayout.astro';
-import { href, installGuide, release, captureVersion } from '../lib/links';
+import { href, release, captureVersion } from '../lib/links';
 import Features from '../components/Features.astro';
+import LibraryPrivacy from '../components/LibraryPrivacy.astro';
 import scenes from '../assets/velvet-web-scenes-desktop.png';
 import scenesPhone from '../assets/velvet-web-scenes-mobile.png';
 import films from '../assets/velvet-web-films-desktop.png';
@@ -20,17 +21,17 @@ const views = await Promise.all([
   phone: await getImage({ src: mobile, widths: [390, 780, 1170], format: 'webp', quality: 90 }),
 })));
 ---
-<CompanyLayout title="Velvet Project — Self-hosted video library" description="Organize your own videos with Velvet. Browse scenes and films, search by tag and watch in a browser with a self-hosted, open-source video library." current="home">
+<CompanyLayout title="Velvet Project — Private, self-hosted video library" description="Organize and watch your videos on your own server. Velvet’s open-source server and web app let you control viewing history, thumbnail visibility and sync." current="home">
   <div class="intro">
     <div>
       <p class="eyebrow">Velvet Server &amp; Web{release.tag.includes('-beta.') && ' · Public beta'}</p>
       <h1 id="content" tabindex="-1">Your video library, <span>on your server.</span></h1>
     </div>
     <div>
-      <p class="lede">Point Velvet at your video folders. Browse by thumbnail, search by tag and pick up where you left off in your browser.</p>
+      <p class="lede">Browse, tag and play your videos without uploading them to us. You don’t need a Velvet Project account.</p>
       <div class="actions">
-        <a class="primary" href={installGuide}>Install Velvet <span aria-hidden="true">↗</span></a>
-        <a href={release.notes}>Release notes</a>
+        <a class="primary" href={href('docs/install/')}>Install Velvet <span aria-hidden="true">→</span></a>
+        <a href={href('#privacy')}>How privacy works</a>
       </div>
     </div>
   </div>
@@ -56,6 +57,7 @@ const views = await Promise.all([
       </figure>
     ))}
   </section>
+  <LibraryPrivacy />
   <Features />
   <section class="setup metadata">
     <h2>Start with your folders</h2>
@@ -69,7 +71,7 @@ const views = await Promise.all([
     <div>
       <h2>Keep watching as you browse</h2>
       <p>Start a film, then go back to your library. The mini-player keeps the film running in the corner while you choose what to watch next.</p>
-      <p>Search by title or filter by tag and studio. Add details and artwork yourself, or use the optional TMDB plugin for films.</p>
+      <p>Search by title or filter by tag and studio. Add film details and artwork yourself, or choose an optional metadata provider.</p>
       <p><a href={href('help/playback/')}>Read the playback guide</a></p>
     </div>
     <figure>
@@ -85,9 +87,9 @@ const views = await Promise.all([
   <section class="setup">
     <h2>What you’ll need</h2>
     <div>
-      <p>Velvet runs on a Linux server with Docker Compose. You’ll need a folder of videos and a reverse proxy with HTTPS. You can sign in as the administrator right away. For additional users, set up OpenID Connect.</p>
+      <p>Velvet runs on a Linux server with Docker Compose. You’ll need a reverse proxy with HTTPS and a folder of videos you own or have permission to use. You can sign in as the administrator right away. For additional users, set up OpenID Connect.</p>
       <p>Velvet Project LLC develops the open-source server and web app. <a href={href('native-apps/')}>Native apps</a> are in development.</p>
-      <div class="actions"><a href="https://github.com/Velvet-Project/velvet">Source on GitHub</a><a href={href('help/')}>Get help</a></div>
+      <div class="actions"><a href="https://github.com/Velvet-Project/velvet">Source on GitHub</a><a href={release.notes}>Release notes</a><a href={href('help/')}>Get help</a></div>
     </div>
   </section>
 </CompanyLayout>

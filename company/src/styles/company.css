@@ -90,7 +90,6 @@ figcaption { margin-block-start: .75rem; font-size: .875rem; color: var(--muted)
 .catalog:has([value="Scenes"]:checked) #Films,
 .catalog:has([value="Films"]:checked) #Scenes { display: none; }
 
-/* One sliding selection behind the two native radio controls. */
 .catalog fieldset { position: relative; isolation: isolate; }
 .catalog fieldset::before {
   content: "";
@@ -143,7 +142,6 @@ figcaption { margin-block-start: .75rem; font-size: .875rem; color: var(--muted)
   .catalog label:has(:focus-visible) { outline: 2px dashed CanvasText; }
 }
 
-/* Keep the masthead in place during same-origin document navigation. */
 @media (prefers-reduced-motion: no-preference) {
   .site-header { view-transition-name: masthead; }
   ::view-transition-group(*) { animation-duration: 240ms; }

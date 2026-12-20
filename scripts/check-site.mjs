@@ -1,8 +1,6 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, join, extname, relative } from 'node:path';
 
-// The artifact boundary protects Pages subpath deployment and public/private separation.
-// It catches broken generated links and accidental private inputs without coupling to templates.
 const root = resolve('dist');
 const base = `/${(process.env.BASE_PATH || '').replace(/^\/+|\/+$/g, '')}`.replace(/\/$/, '');
 const errors = [];

@@ -1,0 +1,18 @@
+---
+title: Release notes
+description: Find the current Server and Web release notes, check a running version and plan an update.
+---
+
+import { release } from '../../../lib/links';
+
+<a href={release.notes}>Read the {release.tag} release notes</a> for the Server and Web release covered by this manual. Check the [complete release history](https://github.com/Velvet-Project/velvet/releases) for other versions.
+
+## Check your installation
+
+Open **Settings → About** in Velvet Web and record the version you’re running. If you administer the server, check the matching deployment files and any local image overrides. A feature may also depend on a plugin being enabled.
+
+## Before changing versions
+
+Check the upgrade notes for your starting version. Make a [backup](../backups/), verify that you can restore it and keep the previous configuration and images. Update Server and Web together.
+
+After an upgrade, check the library counts, [review location types](../library/#resolve-mixed-folders) and play a familiar title.

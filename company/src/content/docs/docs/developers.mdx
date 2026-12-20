@@ -1,0 +1,23 @@
+---
+title: Developer references
+description: Find the Velvet Server OpenAPI contract, SDK compatibility notes and plugin developer guide for the documented release.
+reference: apps/server/docs/sdk.md
+---
+
+import { source } from '../../../lib/links';
+
+The server repository holds the versioned contracts. Use the references below for the release covered by this manual. If you target another release, open the same files at that tag.
+
+## Build a client
+
+Start with the <a href={source('apps/server/api/openapi.yaml')}>OpenAPI specification</a>. Find the operation for your task and check its required permissions, request fields, responses and errors. Use the generated SDK for your platform where available.
+
+The <a href={source('apps/server/docs/sdk.md')}>SDK and compatibility notes</a> explain how Velvet tracks API changes. Check optional capabilities on the connected server before presenting an action to users.
+
+## Extend the server
+
+Read the <a href={source('apps/server/docs/extensions.md')}>extension contract</a> and the <a href={source('apps/server/docs/extension-brokers.md')}>broker reference</a> before requesting access to data or network services. The <a href={source('apps/server/examples/extensions/user-data/README.md')}>User Data example</a> describes a separate storage provider.
+
+## Test with sample data
+
+Use a disposable library and examples you’re free to share. Exercise the feature with permissions granted and denied. Confirm the client handles an unavailable plugin and a disconnected server. [Report issues](../report-a-problem/) with synthetic steps and values.
